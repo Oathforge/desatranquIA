@@ -14,7 +14,19 @@ set -eu
 DESATRANQUIA_VERSION="v0.1.0-rc.2"
 REPO_URL="${DESATRANQUIA_REPO_URL:-https://github.com/Oathforge/desatranquIA}"
 
+banner() {
+	cat <<'EOF'
+    ____                  __                               _______ 
+   / __ \___  _________ _/ /__________ _____  ____ ___  __/  _/   |
+  / / / / _ \/ ___/ __ `/ __/ ___/ __ `/ __ \/ __ `/ / / // // /| |
+ / /_/ /  __(__  ) /_/ / /_/ /  / /_/ / / / / /_/ / /_/ // // ___ |
+/_____/\___/____/\__,_/\__/_/   \__,_/_/ /_/\__, /\__,_/___/_/  |_|
+                                              /_/                  
+EOF
+}
+
 usage() {
+	banner
 	cat <<EOF
 Uso: sh install.sh [install|uninstall] [opciones]
 
@@ -89,6 +101,8 @@ done
 	|| die "versión no válida: $version"
 [ "$operation" = install ] || [ -z "$agents" ] || die "uninstall retira los agentes registrados; no admite --agents"
 [ "$(id -u)" -ne 0 ] || die "no lo ejecutes como root ni con sudo: instala en un proyecto de tu usuario"
+
+banner
 
 interactive=false
 if [ -z "$confirm" ] && [ -t 0 ] && [ -t 1 ]; then
