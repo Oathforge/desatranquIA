@@ -23,10 +23,18 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Check out the pushed commit
+        # Authenticated so it also works while the repository is private. The token travels in an
+        # HTTP header set through GIT_CONFIG_* variables: it is not stored in .git/config.
         run: |
           git init -q .
-          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          basic=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic" \
+            git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
 
       - name: Read the pinned version
         id: version
