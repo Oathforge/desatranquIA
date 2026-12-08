@@ -2,7 +2,7 @@
 
 English | [Español](CHANGELOG.es.md)
 
-## 0.1.0-rc.2 — unreleased
+## 0.1.0-rc.2 — 2026-12-08
 
 - Downloadable `install.sh`: interactive wizard and a non-interactive mode with an explicit `--target`. It downloads the pinned version, a `--version`, the `--channel main` channel (a single commit), a `--commit` or a local `--package`. It verifies the SHA-256 checksum and the manifest before running the package, delegates to `scripts/install-local.py`, never uses `sudo` and ends with optional recommendations that it does not install.
 - `scripts/build-package.py` builds the reproducible release package (installation files only, plus `VERSION` and `MANIFEST.sha256`), its checksum and `install.sh`.
@@ -11,6 +11,7 @@ English | [Español](CHANGELOG.es.md)
 - Global user installation is out of scope.
 - Documentation in English, with Spanish copies (`*.es.md`). The Constitution installed in projects is now in English.
 - Installer, package builder and release workflow messages in English.
+- The Tech Lead answers in the language of the user's request (previously the documented policy was Spanish); verdict labels, rule IDs and contracts stay in English.
 
 ## 0.1.0-rc.1 — 2026-11-29 (local candidate)
 

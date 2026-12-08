@@ -39,7 +39,7 @@ Each agent file defines a description useful for routing, mode, permissions, res
 - Delegate only to allowed roles; sequence dependencies; up to three simultaneous tasks if the runtime supports it. Assign one owner per set of files.
 - Never write production code; may maintain planning through controlled mechanisms. Read diffs, run authorized verifications and consolidate results.
 - Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules.
-- Output: delivery or blocking report with criteria, evidence, changes, findings, deviations and pending actions.
+- Output: delivery or blocking report with criteria, evidence, changes, findings, deviations and pending actions, written in the language of the user's request; verdict labels, rule IDs and contracts stay in English.
 
 ### architect (subagent)
 

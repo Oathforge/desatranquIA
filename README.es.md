@@ -260,7 +260,7 @@ python3 -Bu evaluations/phase6/no_push.py
 
 ## Decisiones iniciales propuestas
 
-Un orquestador, siete roles finales, hasta tres tareas concurrentes y hasta tres ciclos de corrección por tarea; estos límites son políticas iniciales ajustables, no capacidades garantizadas del runtime. Prompts en inglés y comunicación con el usuario en español. Commits solo previa aprobación (propuesta conservadora); push automático prohibido. Revisiones independientes para cambios relevantes. No fijar modelos hasta conocer disponibilidad y costes. No introducir dependencias de infraestructura salvo aprobación.
+Un orquestador, siete roles finales, hasta tres tareas concurrentes y hasta tres ciclos de corrección por tarea; estos límites son políticas iniciales ajustables, no capacidades garantizadas del runtime. Prompts en inglés; el Tech Lead responde en el idioma de la petición del usuario. Commits solo previa aprobación (propuesta conservadora); push automático prohibido. Revisiones independientes para cambios relevantes. No fijar modelos hasta conocer disponibilidad y costes. No introducir dependencias de infraestructura salvo aprobación.
 
 ## Compatibilidad y fuentes
 

@@ -260,7 +260,7 @@ python3 -Bu evaluations/phase6/no_push.py
 
 ## Proposed initial decisions
 
-One orchestrator, seven final roles, up to three concurrent tasks and up to three correction cycles per task; these limits are adjustable initial policies, not guaranteed runtime capabilities. Prompts in English and communication with the user in Spanish. Commits only after approval (conservative proposal); automatic push forbidden. Independent reviews for relevant changes. Do not pin models until availability and costs are known. Do not introduce infrastructure dependencies without approval.
+One orchestrator, seven final roles, up to three concurrent tasks and up to three correction cycles per task; these limits are adjustable initial policies, not guaranteed runtime capabilities. Prompts in English; the Tech Lead answers in the language of the user's request. Commits only after approval (conservative proposal); automatic push forbidden. Independent reviews for relevant changes. Do not pin models until availability and costs are known. Do not introduce infrastructure dependencies without approval.
 
 ## Compatibility and sources
 

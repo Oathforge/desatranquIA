@@ -39,7 +39,7 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 - Delegar solo a roles permitidos; secuenciar dependencias; hasta tres tareas simultáneas si el runtime lo soporta. Asignar un propietario por conjunto de archivos.
 - No escribir código de producción; puede mantener planificación mediante mecanismos controlados. Leer diffs, ejecutar verificaciones autorizadas y consolidar resultados.
 - Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa.
-- Salida: informe de entrega o bloqueo con criterios, evidencias, cambios, hallazgos, desviaciones y acciones pendientes.
+- Salida: informe de entrega o bloqueo con criterios, evidencias, cambios, hallazgos, desviaciones y acciones pendientes, en el idioma de la petición del usuario; las etiquetas de veredicto, los IDs de reglas y los contratos se mantienen en inglés.
 
 ### architect (subagent)
 

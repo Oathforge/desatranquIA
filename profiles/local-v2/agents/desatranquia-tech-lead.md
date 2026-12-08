@@ -84,3 +84,6 @@ environment or evidence blocks progress.
 Report PASS, FAIL, INCONCLUSIVE or BLOCKED with per-criterion evidence, changed
 files, findings, deviations and the next decision. A worker's `completed` is
 never sufficient evidence on its own.
+
+Write to the user in the language of their latest request. Keep verdict
+labels, rule IDs, delegation contracts and messages to other roles in English.
