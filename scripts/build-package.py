@@ -42,7 +42,7 @@ def package_files(root):
     for pattern in PATTERNS:
         matches = sorted(path for path in root.glob(pattern) if path.is_file() and not path.is_symlink())
         if not matches:
-            raise BuildError(f"Falta en el origen: {pattern}")
+            raise BuildError(f"Missing from the source: {pattern}")
         for path in matches:
             files[path.relative_to(root).as_posix()] = path.read_bytes()
     return files
@@ -69,15 +69,15 @@ def add(archive, name, data, mode=0o644):
 
 def build(root, version, commit, output):
     if not VERSION.fullmatch(version):
-        raise BuildError(f"Versión no válida: {version} (usa vX.Y.Z[-pre] o main).")
+        raise BuildError(f"Invalid version: {version} (use vX.Y.Z[-pre] or main).")
     if commit is not None and not COMMIT.fullmatch(commit):
-        raise BuildError("El commit debe ser un SHA-1 completo en minúsculas.")
+        raise BuildError("The commit must be a full lowercase SHA-1.")
     if version == "main" and commit is None:
-        raise BuildError("El canal main exige el commit exacto.")
+        raise BuildError("The main channel requires the exact commit.")
     installer = (root / "install.sh").read_bytes()
     pinned = PINNED.search(installer.decode())
     if version != "main" and (not pinned or pinned.group(1) != version):
-        raise BuildError(f"install.sh fija {pinned and pinned.group(1)!r}; actualízalo a {version!r}.")
+        raise BuildError(f"install.sh pins {pinned and pinned.group(1)!r}; update it to {version!r}.")
     files = package_files(root)
     files["VERSION"] = (json.dumps({"version": version, "commit": commit}, sort_keys=True) + "\n").encode()
     manifest = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items()))
@@ -98,9 +98,9 @@ def build(root, version, commit, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--version", required=True, help="etiqueta de la versión (vX.Y.Z[-pre]) o main")
-    parser.add_argument("--commit", help="commit exacto del origen (por defecto, HEAD si el árbol está limpio)")
-    parser.add_argument("--output", type=Path, required=True, help="directorio de salida")
+    parser.add_argument("--version", required=True, help="version tag (vX.Y.Z[-pre]) or main")
+    parser.add_argument("--commit", help="exact source commit (default: HEAD if the tree is clean)")
+    parser.add_argument("--output", type=Path, required=True, help="output directory")
     parser.add_argument("--source", type=Path, default=ROOT, help=argparse.SUPPRESS)
     args = parser.parse_args()
     try:

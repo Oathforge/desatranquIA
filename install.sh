@@ -28,26 +28,26 @@ EOF
 usage() {
 	banner
 	cat <<EOF
-Uso: sh install.sh [install|uninstall] [opciones]
+Usage: sh install.sh [install|uninstall] [options]
 
-Instala el perfil desatranquIA en un proyecto local (o lo retira). Sin --dry-run ni --yes, en una
-terminal, abre un asistente: pide el proyecto y los agentes, muestra la previsualización y pide
-confirmación. Sin terminal exige --target y --dry-run o --yes.
+Installs the desatranquIA profile in a local project (or removes it). Without --dry-run or --yes,
+in a terminal, it opens a wizard: it asks for the project and the agents, shows the preview and
+asks for confirmation. Without a terminal it requires --target and --dry-run or --yes.
 
-Origen (por defecto, la versión fijada $DESATRANQUIA_VERSION):
-  --version TAG     versión etiquetada (p. ej. v0.1.0-rc.2)
-  --channel main    canal de desarrollo: resuelve un único commit de main (requiere git)
-  --commit SHA      un commit concreto del repositorio (requiere git)
-  --package FILE    paquete local ya descargado; exige FILE.sha256 a su lado
+Origin (default: the pinned version $DESATRANQUIA_VERSION):
+  --version TAG     tagged version (e.g. v0.1.0-rc.2)
+  --channel main    development channel: resolves a single commit of main (requires git)
+  --commit SHA      a specific commit of the repository (requires git)
+  --package FILE    local package already downloaded; requires FILE.sha256 next to it
 
-Instalación:
-  --target DIR      raíz del proyecto (por defecto, en el asistente, el directorio actual)
-  --agents LIST     opencode, claude-code o all (separados por comas)
-  --dry-run         previsualizar sin escribir
-  --yes             confirmar sin asistente
-  -h, --help        mostrar esta ayuda
+Installation:
+  --target DIR      project root (in the wizard, defaults to the current directory)
+  --agents LIST     opencode, claude-code or all (comma-separated)
+  --dry-run         preview without writing
+  --yes             confirm without the wizard
+  -h, --help        show this help
 
-Repositorio: $REPO_URL (DESATRANQUIA_REPO_URL lo sustituye, p. ej. para un espejo o una prueba).
+Repository: $REPO_URL (DESATRANQUIA_REPO_URL overrides it, e.g. for a mirror or a test).
 EOF
 }
 
@@ -69,7 +69,7 @@ while [ $# -gt 0 ]; do
 	case $1 in
 		install | uninstall) operation=$1; shift ;;
 		--target | --version | --channel | --commit | --package | --agents)
-			[ $# -ge 2 ] || die "falta el valor de $1"
+			[ $# -ge 2 ] || die "missing value for $1"
 			case $1 in
 				--target) target=$2 ;;
 				--version) version=$2 ;;
@@ -81,12 +81,12 @@ while [ $# -gt 0 ]; do
 			shift 2
 			;;
 		--dry-run | --yes)
-			[ -z "$confirm" ] || die "--dry-run y --yes son excluyentes"
+			[ -z "$confirm" ] || die "--dry-run and --yes are mutually exclusive"
 			confirm=$1
 			shift
 			;;
 		-h | --help) usage; exit 0 ;;
-		*) die "opción desconocida: $1 (consulta --help)" ;;
+		*) die "unknown option: $1 (see --help)" ;;
 	esac
 done
 
@@ -94,13 +94,13 @@ sources=0
 for value in "$version" "$channel" "$commit" "$package"; do
 	[ -z "$value" ] || sources=$((sources + 1))
 done
-[ "$sources" -le 1 ] || die "elige un solo origen: --version, --channel, --commit o --package"
-[ -z "$channel" ] || [ "$channel" = main ] || die "el único canal disponible es main"
-[ -z "$commit" ] || printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || die "--commit exige un SHA-1 completo"
+[ "$sources" -le 1 ] || die "choose a single origin: --version, --channel, --commit or --package"
+[ -z "$channel" ] || [ "$channel" = main ] || die "the only available channel is main"
+[ -z "$commit" ] || printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || die "--commit requires a full SHA-1"
 [ -z "$version" ] || printf '%s' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' \
-	|| die "versión no válida: $version"
-[ "$operation" = install ] || [ -z "$agents" ] || die "uninstall retira los agentes registrados; no admite --agents"
-[ "$(id -u)" -ne 0 ] || die "no lo ejecutes como root ni con sudo: instala en un proyecto de tu usuario"
+	|| die "invalid version: $version"
+[ "$operation" = install ] || [ -z "$agents" ] || die "uninstall removes the recorded agents; it does not accept --agents"
+[ "$(id -u)" -ne 0 ] || die "do not run it as root or with sudo: install into a project owned by your user"
 
 banner
 
@@ -108,11 +108,11 @@ interactive=false
 if [ -z "$confirm" ] && [ -t 0 ] && [ -t 1 ]; then
 	interactive=true
 elif [ -z "$target" ]; then
-	die "sin terminal, indica el proyecto con --target DIR y --dry-run o --yes"
+	die "without a terminal, give the project with --target DIR and --dry-run or --yes"
 fi
 
-command -v python3 >/dev/null 2>&1 || die "se necesita python3 (3.9 o posterior)"
-python3 -I -c 'import sys; sys.exit(sys.version_info < (3, 9))' || die "se necesita Python 3.9 o posterior"
+command -v python3 >/dev/null 2>&1 || die "python3 (3.9 or later) is required"
+python3 -I -c 'import sys; sys.exit(sys.version_info < (3, 9))' || die "Python 3.9 or later is required"
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/desatranquia-install.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -125,7 +125,7 @@ fetch() {
 	elif command -v wget >/dev/null 2>&1; then
 		wget -q -O "$2" "$1"
 	else
-		die "se necesita curl o wget para descargar"
+		die "curl or wget is required to download"
 	fi
 }
 
@@ -133,23 +133,23 @@ fetch() {
 expected_version=""
 expected_commit=""
 if [ -n "$package" ]; then
-	[ -f "$package" ] || die "no existe el paquete: $package"
-	[ -f "$package.sha256" ] || die "falta la suma de control junto al paquete: $package.sha256"
+	[ -f "$package" ] || die "package not found: $package"
+	[ -f "$package.sha256" ] || die "missing checksum next to the package: $package.sha256"
 	archive=$package
 	checksum=$package.sha256
 elif [ -n "$channel$commit" ]; then
-	command -v git >/dev/null 2>&1 || die "el canal main y --commit requieren git"
+	command -v git >/dev/null 2>&1 || die "the main channel and --commit require git"
 	if [ -z "$commit" ]; then
 		commit=$(git ls-remote "$REPO_URL" refs/heads/main | cut -f1)
-		printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || die "no se pudo resolver main en $REPO_URL"
+		printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || die "could not resolve main in $REPO_URL"
 	fi
-	printf 'Descargando el commit %s de %s\n' "$commit" "$REPO_URL"
+	printf 'Downloading commit %s from %s\n' "$commit" "$REPO_URL"
 	git init -q "$work/source"
-	git -C "$work/source" fetch -q --depth 1 "$REPO_URL" "$commit" || die "no se pudo descargar el commit $commit"
+	git -C "$work/source" fetch -q --depth 1 "$REPO_URL" "$commit" || die "could not download commit $commit"
 	git -C "$work/source" -c advice.detachedHead=false checkout -q FETCH_HEAD
-	[ "$(git -C "$work/source" rev-parse HEAD)" = "$commit" ] || die "el commit descargado no coincide"
+	[ "$(git -C "$work/source" rev-parse HEAD)" = "$commit" ] || die "the downloaded commit does not match"
 	python3 -I -B "$work/source/scripts/build-package.py" --version main --commit "$commit" \
-		--output "$work/dist" >/dev/null || die "no se pudo empaquetar el commit $commit"
+		--output "$work/dist" >/dev/null || die "could not package commit $commit"
 	archive=$work/dist/desatranquia-main.tar.gz
 	checksum=$archive.sha256
 	expected_version=main
@@ -157,11 +157,11 @@ elif [ -n "$channel$commit" ]; then
 else
 	expected_version=${version:-$DESATRANQUIA_VERSION}
 	base="$REPO_URL/releases/download/$expected_version/desatranquia-$expected_version.tar.gz"
-	printf 'Descargando desatranquIA %s de %s\n' "$expected_version" "$REPO_URL"
+	printf 'Downloading desatranquIA %s from %s\n' "$expected_version" "$REPO_URL"
 	archive=$work/desatranquia-$expected_version.tar.gz
 	checksum=$archive.sha256
-	fetch "$base" "$archive" || die "no se pudo descargar $base"
-	fetch "$base.sha256" "$checksum" || die "no se pudo descargar $base.sha256"
+	fetch "$base" "$archive" || die "could not download $base"
+	fetch "$base.sha256" "$checksum" || die "could not download $base.sha256"
 fi
 
 # Verify checksum, archive layout and manifest before any packaged code runs; extract only then.
@@ -172,53 +172,53 @@ from pathlib import Path, PurePosixPath
 
 archive, checksum, output, version, commit = sys.argv[1:]
 def fail(message):
-    sys.exit(f"desatranquIA: paquete rechazado: {message}")
+    sys.exit(f"desatranquIA: package rejected: {message}")
 
 data = Path(archive).read_bytes()
 fields = Path(checksum).read_text().split()
 if len(fields) != 2 or not re.fullmatch(r"[0-9a-f]{64}", fields[0]):
-    fail("suma de control ilegible")
+    fail("unreadable checksum")
 if Path(fields[1].lstrip("*")).name != Path(archive).name:
-    fail("la suma de control corresponde a otro archivo")
+    fail("the checksum belongs to another file")
 if hashlib.sha256(data).hexdigest() != fields[0]:
-    fail("la suma SHA-256 no coincide (descarga corrupta o alterada)")
+    fail("SHA-256 checksum mismatch (corrupt or tampered download)")
 files = {}
 try:
     with tarfile.open(archive, "r:gz") as bundle:
         for member in bundle.getmembers():
             path = PurePosixPath(member.name)
             if not member.isfile() or path.is_absolute() or ".." in path.parts or len(path.parts) < 2:
-                fail(f"entrada no permitida: {member.name}")
+                fail(f"entry not allowed: {member.name}")
             files[path] = bundle.extractfile(member).read()
 except (OSError, tarfile.TarError, EOFError) as error:
-    fail(f"archivo ilegible ({error})")
+    fail(f"unreadable archive ({error})")
 roots = {path.parts[0] for path in files}
 if len(roots) != 1 or not re.fullmatch(r"desatranquia-[0-9A-Za-z.-]+", next(iter(roots))):
-    fail("estructura inesperada")
+    fail("unexpected layout")
 root = next(iter(roots))
 files = {PurePosixPath(*path.parts[1:]).as_posix(): content for path, content in files.items()}
 manifest = files.pop("MANIFEST.sha256", None)
 if manifest is None:
-    fail("falta MANIFEST.sha256")
+    fail("MANIFEST.sha256 is missing")
 listed = {}
 for line in manifest.decode().splitlines():
     match = re.fullmatch(r"([0-9a-f]{64})  (\S+)", line)
     if not match or match.group(2) in listed:
-        fail("manifiesto ilegible")
+        fail("unreadable manifest")
     listed[match.group(2)] = match.group(1)
 if set(listed) != set(files):
-    fail("los archivos no coinciden con el manifiesto")
+    fail("the files do not match the manifest")
 for name, content in files.items():
     if hashlib.sha256(content).hexdigest() != listed[name]:
-        fail(f"{name} no coincide con el manifiesto")
+        fail(f"{name} does not match the manifest")
 for required in ("VERSION", "CONSTITUTION.md", "scripts/install-local.py", "profiles/local-v2/opencode.jsonc"):
     if required not in files:
-        fail(f"falta {required}")
+        fail(f"{required} is missing")
 info = json.loads(files["VERSION"])
 if root != f"desatranquia-{info.get('version')}" or (version and info.get("version") != version):
-    fail(f"versión inesperada: {info.get('version')}")
+    fail(f"unexpected version: {info.get('version')}")
 if commit and info.get("commit") != commit:
-    fail(f"commit inesperado: {info.get('commit')}")
+    fail(f"unexpected commit: {info.get('commit')}")
 for name, content in files.items():
     destination = Path(output, name)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -229,7 +229,7 @@ if info.get("commit"):
 print(f"desatranquIA {source}")
 PY
 ) || exit 1
-printf 'Paquete verificado: %s\n' "$verified"
+printf 'Package verified: %s\n' "$verified"
 
 installer() {
 	python3 -I -B "$work/package/scripts/install-local.py" "$@"
@@ -238,12 +238,12 @@ installer() {
 recommend() {
 	cat <<'EOF'
 
-Herramientas opcionales recomendadas (no se ha instalado ni activado ninguna):
-  - RTK, reduce la salida de los comandos:            https://github.com/rtk-ai/rtk
-  - CodeGraph, navega símbolos y dependencias:         https://github.com/colbymchenry/codegraph
-  - Context7, documentación según la versión:          https://github.com/upstash/context7
-  - Playwright MCP, verifica flujos en el navegador:   https://github.com/microsoft/playwright-mcp
-Si una verificación depende del texto exacto de un comando, consérvalo sin filtrar (TEST-07).
+Recommended optional tools (none has been installed or enabled):
+  - RTK, trims command output:                      https://github.com/rtk-ai/rtk
+  - CodeGraph, navigates symbols and dependencies:  https://github.com/colbymchenry/codegraph
+  - Context7, version-specific documentation:       https://github.com/upstash/context7
+  - Playwright MCP, verifies flows in a browser:    https://github.com/microsoft/playwright-mcp
+When a check depends on a command's exact output, keep that output unfiltered (TEST-07).
 EOF
 }
 
@@ -254,12 +254,12 @@ ask() {
 
 if $interactive; then
 	if [ -z "$target" ]; then
-		ask "Proyecto de destino [$PWD]: "
+		ask "Target project [$PWD]: "
 		target=${answer:-$PWD}
 	fi
 	if [ "$operation" = install ] && [ -z "$agents" ]; then
-		printf '¿Para qué agentes de código?\n  1) OpenCode\n  2) Claude Code\n'
-		ask "Selección separada por comas (p. ej. 1,2) o 'all' [1]: "
+		printf 'Which coding agents?\n  1) OpenCode\n  2) Claude Code\n'
+		ask "Comma-separated choices (e.g. 1,2) or 'all' [1]: "
 		agents=""
 		for item in $(printf '%s' "${answer:-1}" | tr ',' ' '); do
 			case $item in
@@ -280,10 +280,10 @@ fi
 
 if $interactive; then
 	installer "$@" --dry-run || exit $?
-	ask "¿Aplicar estos cambios en $target? [s/N]: "
+	ask "Apply these changes to $target? [y/N]: "
 	case $answer in
-		s | S | si | sí | y | yes) ;;
-		*) printf 'Sin cambios.\n'; exit 2 ;;
+		y | Y | yes | YES) ;;
+		*) printf 'No changes made.\n'; exit 2 ;;
 	esac
 	confirm=--yes
 fi

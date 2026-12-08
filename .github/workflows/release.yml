@@ -35,7 +35,7 @@ jobs:
           printf '%s\n' "$version" | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?'
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "$version" > /dev/null 2>&1; then
-            echo "::notice::$version ya está publicada; no se publica nada."
+            echo "::notice::$version is already published; nothing to do."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -61,7 +61,7 @@ jobs:
         run: |
           awk -v heading="## ${VERSION#v} " 'index($0, heading) == 1 {found = 1; next} found && /^## / {exit} found' \
             CHANGELOG.md > notes.md
-          [ -s notes.md ] || { echo "::error::CHANGELOG.md no tiene la sección ${VERSION#v}"; exit 1; }
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for ${VERSION#v}"; exit 1; }
           case $VERSION in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
           gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "desatranquIA $VERSION" \
             --notes-file notes.md $prerelease

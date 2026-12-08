@@ -304,7 +304,7 @@ class DistributableInstallerTest(ProjectTestCase):
 
     def test_release_dry_run_install_repeat_and_uninstall(self):
         output = self.run_sh("--target", str(self.target), "--dry-run")
-        for expected in (pinned_version(), str(self.target), "CONSTITUTION.md", "Paquete verificado"):
+        for expected in (pinned_version(), str(self.target), "CONSTITUTION.md", "Package verified"):
             self.assertIn(expected, output)
         self.assertFalse(any(link in output for link in RECOMMENDATIONS))
         self.assertEqual(self.snapshot(), self.baseline)
@@ -312,10 +312,10 @@ class DistributableInstallerTest(ProjectTestCase):
         self.assertEqual(self.snapshot(), self.baseline)
         output = self.run_sh("--target", str(self.target), "--yes")
         self.assertTrue(all(link in output for link in RECOMMENDATIONS))
-        self.assertIn("ninguna", output)
+        self.assertIn("none has been installed", output)
         self.assertRegex(self.installed_source(), rf"^desatranquIA {re.escape(pinned_version())}(@[0-9a-f]{{40}})?$")
         installed = self.snapshot()
-        self.assertIn("intacto", self.run_sh("--target", str(self.target), "--yes"))
+        self.assertIn("intact", self.run_sh("--target", str(self.target), "--yes"))
         self.assertEqual(self.snapshot(), installed)
         self.assertIn(pinned_version(), self.run_sh("uninstall", "--target", str(self.target), "--yes"))
         self.assertEqual(self.snapshot(), self.baseline)
@@ -334,7 +334,7 @@ class DistributableInstallerTest(ProjectTestCase):
                 copy.addfile(member, io.BytesIO(data))
         Path(f"{self.asset}.sha256").write_text(
             f"{hashlib.sha256(self.asset.read_bytes()).hexdigest()}  {self.asset.name}\n")
-        self.assertIn("manifiesto", self.run_sh("--target", str(self.target), "--yes", code=1))
+        self.assertIn("manifest", self.run_sh("--target", str(self.target), "--yes", code=1))
         self.assertEqual(self.snapshot(), self.baseline)
 
     def test_wrong_version_missing_checksum_and_missing_release_are_rejected(self):
@@ -342,7 +342,7 @@ class DistributableInstallerTest(ProjectTestCase):
         self.asset.write_bytes(other.read_bytes())  # a main package served under the pinned tag
         Path(f"{self.asset}.sha256").write_text(
             f"{hashlib.sha256(self.asset.read_bytes()).hexdigest()}  {self.asset.name}\n")
-        self.assertIn("versión inesperada", self.run_sh("--target", str(self.target), "--yes", code=1))
+        self.assertIn("unexpected version", self.run_sh("--target", str(self.target), "--yes", code=1))
         lone = self.work / "lone.tar.gz"
         shutil.copy(self.package, lone)
         self.assertIn(".sha256", self.run_sh("--package", str(lone), "--target", str(self.target), "--yes", code=1))

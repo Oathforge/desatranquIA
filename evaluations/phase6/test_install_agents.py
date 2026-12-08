@@ -155,20 +155,20 @@ class InstallScriptAgentsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
 
     def test_wizard_previews_selects_both_agents_and_confirms(self):
-        code, output = self.wizard("", "1,2", "s")
+        code, output = self.wizard("", "1,2", "y")
         self.assertEqual(code, 0, output)
-        self.assertIn("Agentes: OpenCode, Claude Code", output)
-        self.assertLess(output.index("Instalar: CONSTITUTION.md"), output.index("Aplicar"))
+        self.assertIn("Agents: OpenCode, Claude Code", output)
+        self.assertLess(output.index("Install: CONSTITUTION.md"), output.index("Apply"))
         self.assertEqual(self.installed_agents(), ["opencode", "claude-code"])
         self.assertIn("rtk-ai/rtk", output)
-        code, output = self.wizard("", "s", args=("uninstall",))
+        code, output = self.wizard("", "y", args=("uninstall",))
         self.assertEqual(code, 0, output)
         self.assertEqual(sorted(path.name for path in self.target.iterdir()), ["notes.txt"])
 
     def test_wizard_without_confirmation_writes_nothing(self):
         code, output = self.wizard("", "", "n")
         self.assertEqual(code, 2, output)
-        self.assertIn("Agentes: OpenCode", output)
+        self.assertIn("Agents: OpenCode", output)
         self.assertEqual(sorted(path.name for path in self.target.iterdir()), ["notes.txt"])
 
 

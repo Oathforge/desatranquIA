@@ -10,6 +10,7 @@
 - Publicación automática: al llegar a `main`, el workflow `release.yml` crea la release de la versión fijada si aún no existe, con el paquete, su suma e `install.sh`.
 - La instalación global de usuario queda fuera de alcance.
 - Documentación en inglés, con copias en español (`*.es.md`). La Constitución que se instala en los proyectos pasa a estar en inglés.
+- Mensajes del instalador, del empaquetador y del workflow de publicación en inglés.
 
 ## 0.1.0-rc.1 — 2026-11-29 (candidato local)
 

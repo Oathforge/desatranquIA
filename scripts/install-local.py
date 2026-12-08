@@ -47,7 +47,7 @@ def profile_sources():
     if not any(path.parts[0] == "agents" for path in files) or not any(
         path.parts[0] == "skills" for path in files
     ):
-        raise InstallError("El paquete no incluye agentes y skills.")
+        raise InstallError("The package contains no agents and skills.")
     return files
 
 
@@ -55,7 +55,7 @@ def parse_agent(text):
     match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", text, re.S)
     description = match and re.search(r"^description:\s*(.+)$", match.group(1), re.M)
     if not description:
-        raise InstallError("Frontmatter de agente inválido en el perfil.")
+        raise InstallError("Invalid agent frontmatter in the profile.")
     rules = [(action, resource.strip().strip("\"'"), effect)
              for action, resource, effect in RULE.findall(match.group(1))]
     return description.group(1).strip(), rules, match.group(2)
@@ -148,19 +148,19 @@ def parse_agents(value):
         names = list(AGENT_CHOICES)
     unknown = [name for name in names if name not in AGENT_CHOICES]
     if unknown or not names:
-        raise InstallError(f"Agentes no válidos: {', '.join(unknown) or '(ninguno)'}. "
-                           f"Opciones: {', '.join(AGENT_CHOICES)}, all.")
+        raise InstallError(f"Invalid agents: {', '.join(unknown) or '(none)'}. "
+                           f"Choices: {', '.join(AGENT_CHOICES)}, all.")
     return tuple(name for name in AGENT_CHOICES if name in names)
 
 
 def prompt_agents():
-    print("¿Para qué agentes de código quieres instalar el perfil?")
+    print("Which coding agents should the profile be installed for?")
     for number, name in enumerate(AGENT_CHOICES, 1):
         print(f"  {number}) {LABELS[name]}")
     try:
-        answer = input("Selección múltiple separada por comas (p. ej. 1,2) o 'all': ")
+        answer = input("Comma-separated choices (e.g. 1,2) or 'all': ")
     except EOFError:
-        raise InstallError("Sin selección de agentes.") from None
+        raise InstallError("No agents selected.") from None
     numbered = {str(number): name for number, name in enumerate(AGENT_CHOICES, 1)}
     return parse_agents(",".join(numbered.get(item.strip(), item) for item in answer.split(",")))
 
@@ -211,16 +211,16 @@ def digest(data):
 def read_state(target):
     state = target / STATE
     if kind(state) != stat.S_IFDIR or kind(state / "manifest.json") != stat.S_IFREG:
-        raise InstallError(f"Estado ajeno o inválido: {state}")
+        raise InstallError(f"Unrecognized or invalid state: {state}")
     record = json.loads((state / "manifest.json").read_text())
     if not isinstance(record, dict) or record.get("version") != 1:
-        raise InstallError("Formato de estado no compatible.")
+        raise InstallError("Unsupported state format.")
     paths = [Path(path) for path in record["files"]]
     directories = record["created_directories"]
     agents = record.get("agents", list(DEFAULT_AGENTS))
     if (not isinstance(agents, list) or not agents or any(agent not in AGENT_CHOICES for agent in agents)
             or not isinstance(record.get("source", ""), str)):
-        raise InstallError("Inventario de estado inválido.")
+        raise InstallError("Invalid state inventory.")
     required = required_paths(agents)
     roots = {ROOT_DIRECTORY[agent] for agent in agents}
     if (not isinstance(record["files"], dict) or not required <= set(paths)
@@ -230,7 +230,7 @@ def read_state(target):
             or any(not isinstance(identity, list) or len(identity) != 2
                    or not all(isinstance(value, int) for value in identity) for identity in directories.values())
             or not set(directories) <= {str(path) for path in parents(paths)}):
-        raise InstallError("Inventario de estado inválido.")
+        raise InstallError("Invalid state inventory.")
     return record
 
 
@@ -272,17 +272,17 @@ def inspect(target, path, checksum):
 def rollback(target, dry_run, yes):
     state = target / STATE
     if kind(state) is None:
-        print("No hay instalación registrada.")
+        print("No installation recorded.")
         return 0
     record = read_state(target)
     if record.get("source"):
-        print(f"Origen instalado: {record['source']}")
+        print(f"Installed origin: {record['source']}")
     recorded = [Path(path) for path in record["files"]]
     paths = [*(path for path in CONFIGS if path in recorded), *(path for path in recorded if path not in CONFIGS)]
     for path in paths:
         status = inspect(target, path, record["files"][str(path)])
         if status != "missing":
-            print(f"{'Retirar' if status == 'intact' else 'Preservar (conflicto)'}: {path}")
+            print(f"{'Remove' if status == 'intact' else 'Keep (conflict)'}: {path}")
     if not dry_run and not yes:
         return 2
     conflicts = False
@@ -292,7 +292,7 @@ def rollback(target, dry_run, yes):
         if status == "intact" and not dry_run:
             (target / path).unlink()
     if conflicts:
-        print(f"Quedan archivos modificados: conserva {STATE} y resuelve los conflictos antes de repetir.")
+        print(f"Modified files remain: keep {STATE} and resolve the conflicts before trying again.")
         return 1
     extras = extra_state_entries(state, paths)
     for path in paths:
@@ -301,7 +301,7 @@ def rollback(target, dry_run, yes):
                 and digest(backup.read_bytes()) != record["files"][str(path)]):
             extras.append(backup.relative_to(state))
     if extras:
-        print("Se preservó el estado con entradas ajenas: " + ", ".join(map(str, sorted(extras))))
+        print("State kept because it has unrecognized entries: " + ", ".join(map(str, sorted(extras))))
         return 1
     if not dry_run:
         for path in reversed(parents(paths)):
@@ -330,25 +330,25 @@ def install(target, dry_run, yes, agents=DEFAULT_AGENTS, source=None):
         record = read_state(target)
         installed = record.get("agents", list(DEFAULT_AGENTS))
         if installed != list(agents):
-            raise InstallError(f"Ya hay una instalación para: {', '.join(installed)}. "
-                               "Para cambiar la selección de agentes ejecuta antes rollback.")
+            raise InstallError(f"There is already an installation for: {', '.join(installed)}. "
+                               "To change the agent selection, run rollback first.")
         if (not record.get("complete") or hashes != record["files"]
                 or any(inspect(target, path, hashes[str(path)]) != "intact" for path in files)):
-            raise InstallError("Instalación parcial, modificada o de otra versión; revisa rollback --dry-run.")
-        print("El perfil ya está instalado e intacto"
-              + (f" (origen: {record['source']})." if record.get("source") else "."))
+            raise InstallError("Partial, modified or different-version installation; check rollback --dry-run.")
+        print("The profile is already installed and intact"
+              + (f" (origin: {record['source']})." if record.get("source") else "."))
         return 0
 
     blocked = collisions(target, files)
     if blocked:
-        raise InstallError("Colisiones (ningún archivo sobrescrito): " + ", ".join(map(str, blocked)))
+        raise InstallError("Collisions (no file overwritten): " + ", ".join(map(str, blocked)))
     directories = [path for path in parents(files) if kind(target / path) is None]
-    print(f"Origen: {source or 'copia local sin versión registrada'}")
-    print(f"Destino: {target}")
-    print("Agentes: " + ", ".join(LABELS[agent] for agent in agents))
+    print(f"Origin: {source or 'local copy without a recorded version'}")
+    print(f"Target: {target}")
+    print("Agents: " + ", ".join(LABELS[agent] for agent in agents))
     for path in files:
-        print(f"Instalar: {path}")
-    print(f"Respaldo e inventario: {STATE}")
+        print(f"Install: {path}")
+    print(f"Backup and inventory: {STATE}")
     if dry_run or not yes:
         return 0 if dry_run else 2
 
@@ -396,23 +396,23 @@ def target_lock(target, dry_run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("install", "rollback"))
-    parser.add_argument("--target", type=Path, required=True, help="raíz local existente del proyecto")
-    parser.add_argument("--agents", help="agentes de código, separados por comas: "
-                        + ", ".join(AGENT_CHOICES) + " o all (por defecto: menú interactivo en una terminal; "
-                        "opencode si no hay terminal)")
-    parser.add_argument("--source", help="origen exacto que se registra en el inventario (versión o commit)")
+    parser.add_argument("--target", type=Path, required=True, help="existing local project root")
+    parser.add_argument("--agents", help="coding agents, comma-separated: "
+                        + ", ".join(AGENT_CHOICES) + " or all (default: interactive menu in a terminal; "
+                        "opencode without a terminal)")
+    parser.add_argument("--source", help="exact origin recorded in the inventory (version or commit)")
     confirmation = parser.add_mutually_exclusive_group()
-    confirmation.add_argument("--dry-run", action="store_true", help="previsualizar sin escribir")
-    confirmation.add_argument("--yes", action="store_true", help="confirmar la operación local")
+    confirmation.add_argument("--dry-run", action="store_true", help="preview without writing")
+    confirmation.add_argument("--yes", action="store_true", help="confirm the local operation")
     args = parser.parse_args()
     try:
         target = args.target.resolve(strict=True)
         if target in {Path.home().resolve(), Path(target.anchor)}:
-            raise InstallError("El destino debe ser la raíz de un proyecto local.")
+            raise InstallError("The target must be the root of a local project.")
         with target_lock(target, args.dry_run):
             if args.operation == "rollback":
                 if args.agents:
-                    raise InstallError("rollback retira los agentes registrados en la instalación; no admite --agents.")
+                    raise InstallError("rollback removes the agents recorded at installation; it does not accept --agents.")
                 result = rollback(target, args.dry_run, args.yes)
             else:
                 if args.agents:
@@ -423,7 +423,7 @@ def main():
                     agents = DEFAULT_AGENTS
                 result = install(target, args.dry_run, args.yes, agents, args.source)
             if result == 2:
-                print("Operación sin aplicar; confirma explícitamente con --yes.", file=sys.stderr)
+                print("Nothing applied; confirm explicitly with --yes.", file=sys.stderr)
             return result
     except (OSError, ValueError, KeyError, TypeError, InstallError) as error:
         print(f"desatranquIA: {error}", file=sys.stderr)

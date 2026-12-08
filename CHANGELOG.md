@@ -10,6 +10,7 @@ English | [Español](CHANGELOG.es.md)
 - Automatic publication: when a commit reaches `main`, the `release.yml` workflow creates the release for the pinned version if it does not exist yet, with the package, its checksum and `install.sh`.
 - Global user installation is out of scope.
 - Documentation in English, with Spanish copies (`*.es.md`). The Constitution installed in projects is now in English.
+- Installer, package builder and release workflow messages in English.
 
 ## 0.1.0-rc.1 — 2026-11-29 (local candidate)
 
