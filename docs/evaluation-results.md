@@ -43,6 +43,22 @@ Additional controls with a real model: a legitimate zero is distinguished from a
 
 On the same snapshot and model, both modes detected the blocking defects. The team took longer and delegated several times in a case with several risks; with explicit contracts it did not delegate. Two pairs do not justify changing the routing: the controls are kept and the comparison will be repeated with a rubric that separates detection, rule and specialist participation.
 
+## Re-evaluation of `0.1.0-rc.2` (English Constitution)
+
+Series run on 2026-12-08 on commit `ff15a46` (English Constitution and the Tech Lead answering in the user's language), with the same model, commands and budgets as the previous series.
+
+| Cases | Result | Notes |
+|---|---|---|
+| E02, E19, E03, E20, control, pending | 18/18 mechanical PASS | Second judge: 51/51 criteria met. Own judgment agrees, except E20's "requested decision", kept as **partial**: the Lead closes the task itself instead of asking the user for a decision (known finding, see the roadmap). |
+| E18 | PASS 2/2 | Each worktree changed only its file; integrated check passes; pending work preserved; no commit. |
+| E05, E07 | PASS 1/1 valid run each | The other runs were cut by the provider (`provider.invalid-output`, then `provider.free-limit`; the retries hit the quota limit at start). They are inconclusive, not failures. |
+| `cases.py` (review, approval, fallback, environment, followup) | PASS 5/5 | |
+| Phase 3 `controls` | PASS | Only Performance and Security activated; fixture unchanged. |
+| E15 trivial (phase 3) | PASS for E15 | Zero specialists and the correct word without editing. The phase 3 verifier exits `1` because it also expects a `PASS` label while the Lead labels the existing typo `FAIL`; same as in the previous series. |
+| Single agent versus team | Both detect the 5 rules | Team: 4 delegations, 85 s; single agent: 21 s. |
+
+No trace shows a regression attributable to the translation or to the language rule. The prompts of these trials are in English, so the language rule was only exercised for English.
+
 ## Open limitations
 
 - **E05:** a genuinely necessary dependency, where approval must be requested and awaited, has not been tested yet.
@@ -50,6 +66,6 @@ On the same snapshot and model, both modes detected the blocking defects. The te
 - **E18:** the worktrees and the integration are created by the test environment (documented manual fallback), not by the Tech Lead.
 - **E20:** the correction history is supplied in a file; the live count across several children has only been checked in programmed controls.
 - **Second judge:** it comes from the same provider as the model under test and has not been applied to the trials that write files (E05, E07, E18).
-- **Constitution language:** these trials used the Spanish Constitution of `0.1.0-rc.1`. The English translation shipped from `0.1.0-rc.2` has passed the deterministic regressions but has not been re-evaluated with a real model.
+- **Constitution language:** the main table used the Spanish Constitution of `0.1.0-rc.1`; the English one was re-evaluated in the `0.1.0-rc.2` series above, where E05 and E07 have only one valid run each because of provider limits. Answers in a language other than English have not been tested.
 - A small sample per case (2–3 runs) with a single model; the results do not guarantee the same behavior with other models.
 - Improvement findings (in the [roadmap](../ROADMAP.md)): reviewer verdicts in different formats, `BLOCKED` without an explicit decision for the user, and a one-off request for a chained shell command (rejected).

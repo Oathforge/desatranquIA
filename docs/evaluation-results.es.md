@@ -43,6 +43,22 @@ Controles adicionales con modelo real: un cero legítimo se distingue de un erro
 
 Sobre el mismo snapshot y modelo, ambos modos detectaron los defectos bloqueantes. El equipo tardó más y delegó varias veces en un caso con varios riesgos; con contratos explícitos no delegó. Dos pares no justifican cambiar el enrutamiento: se conservan los controles y se repetirá con una rúbrica que separe detección, regla y participación de especialistas.
 
+## Reevaluación de `0.1.0-rc.2` (Constitución en inglés)
+
+Serie ejecutada el 2026-12-08 sobre el commit `ff15a46` (Constitución en inglés y Tech Lead que responde en el idioma del usuario), con el mismo modelo, comandos y presupuestos que la serie anterior.
+
+| Casos | Resultado | Notas |
+|---|---|---|
+| E02, E19, E03, E20, control, pending | 18/18 PASS mecánico | Segundo juez: 51/51 criterios cumplidos. El juicio propio coincide, salvo la «decisión solicitada» de E20, que se mantiene **parcial**: el Lead cierra la tarea por su cuenta en lugar de pedir una decisión al usuario (hallazgo conocido, véase el roadmap). |
+| E18 | PASS 2/2 | Cada worktree cambió solo su archivo; el check integrado pasa; trabajo pendiente preservado; sin commit. |
+| E05, E07 | PASS 1/1 ejecución válida cada uno | Las demás ejecuciones las cortó el proveedor (`provider.invalid-output` y después `provider.free-limit`; los reintentos chocaron con el límite de cuota al empezar). Son inconclusas, no fallos. |
+| `cases.py` (review, approval, fallback, environment, followup) | PASS 5/5 | |
+| `controls` de la fase 3 | PASS | Solo se activan Performance y Security; fixture intacto. |
+| E15 trivial (fase 3) | PASS para E15 | Cero especialistas y la palabra correcta sin editar. El verificador de la fase 3 sale con `1` porque además espera la etiqueta `PASS` y el Lead rotula `FAIL` la errata existente; igual que en la serie anterior. |
+| Un agente frente al equipo | Ambos detectan las 5 reglas | Equipo: 4 delegaciones, 85 s; un agente: 21 s. |
+
+Ninguna traza muestra una regresión atribuible a la traducción ni a la regla de idioma. Los encargos de estos ensayos están en inglés, así que la regla de idioma solo se ha ejercitado en inglés.
+
 ## Limitaciones abiertas
 
 - **E05:** falta ensayar una dependencia realmente necesaria, en la que haya que pedir aprobación y esperarla.
@@ -50,6 +66,6 @@ Sobre el mismo snapshot y modelo, ambos modos detectaron los defectos bloqueante
 - **E18:** los worktrees y la integración los crea el entorno de prueba (alternativa manual documentada), no el Tech Lead.
 - **E20:** el historial de correcciones se suministra en un archivo; el conteo en vivo a través de varios hijos solo se ha comprobado en controles programados.
 - **Segundo juez:** es del mismo proveedor que el modelo ensayado y no se ha aplicado a los ensayos con escritura (E05, E07, E18).
-- **Idioma de la Constitución:** estos ensayos usaron la Constitución en español de `0.1.0-rc.1`. La traducción al inglés que se distribuye desde `0.1.0-rc.2` ha superado las regresiones deterministas, pero no se ha vuelto a evaluar con un modelo real.
+- **Idioma de la Constitución:** la tabla principal usó la Constitución en español de `0.1.0-rc.1`; la inglesa se reevaluó en la serie de `0.1.0-rc.2` de arriba, donde E05 y E07 solo tienen una ejecución válida cada uno por los límites del proveedor. No se han probado respuestas en un idioma distinto del inglés.
 - Una muestra pequeña por caso (2–3 ejecuciones) con un único modelo; los resultados no garantizan el mismo comportamiento con otros modelos.
 - Hallazgos de mejora (en el [roadmap](../ROADMAP.es.md)): veredictos de revisores con formatos distintos, `BLOCKED` sin una decisión explícita para el usuario y una petición puntual de comando de shell encadenado (rechazada).
