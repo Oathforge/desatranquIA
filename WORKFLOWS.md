@@ -1,65 +1,67 @@
-# Protocolos operativos
+# Operating protocols
 
-## Inicio de cada tarea
+English | [Español](WORKFLOWS.es.md)
 
-1. Leer Constitución y reglas locales; identificar stack, versiones, herramientas y arquitectura.
-2. Inspeccionar `git status` y diff inicial cuando exista Git; identificar cambios ajenos y baseline de pruebas relevante. No limpiar ni sobrescribir.
-3. Definir objetivo, criterios de aceptación verificables, alcance permitido, exclusiones, restricciones, dependencias y riesgos.
-4. Clasificar y elegir agentes/skills. Solicitar aclaración solo si afecta materialmente al resultado; no bloquear por preferencias menores.
-5. Planificar tareas con propietarios y dependencias. Pedir aprobación antes de cambios de alto impacto o dependencias nuevas.
+## Start of every task
 
-| Tipo | Flujo mínimo |
+1. Read the Constitution and the local rules; identify the stack, versions, tools and architecture.
+2. Inspect `git status` and the initial diff when Git is present; identify other people's changes and the relevant test baseline. Do not clean up or overwrite anything.
+3. Define the goal, verifiable acceptance criteria, allowed scope, exclusions, constraints, dependencies and risks.
+4. Classify the task and choose agents and skills. Ask for clarification only when it materially affects the result; do not block on minor preferences.
+5. Plan tasks with owners and dependencies. Ask for approval before high-impact changes or new dependencies.
+
+| Type | Minimum flow |
 |---|---|
-| Trivial sin cambio funcional | Developer, verificación proporcional |
-| Bug | Reproducción, TDD de regresión, Developer, revisión según impacto |
-| Funcionalidad | Plan, TDD, Developer, Reviewer, quality gate |
-| Refactor | Baseline, diseño si complejo, cambios pequeños, pruebas y revisión |
-| Arquitectura / API incompatible | Architect, aprobación, implementación, revisión |
-| Seguridad o rendimiento crítico | Flujo correspondiente + especialista |
+| Trivial, no functional change | Developer, proportionate verification |
+| Bug | Reproduction, regression TDD, Developer, review according to impact |
+| Feature | Plan, TDD, Developer, Reviewer, quality gate |
+| Refactor | Baseline, design if complex, small changes, tests and review |
+| Architecture / incompatible API | Architect, approval, implementation, review |
+| Critical security or performance | The matching flow + specialist |
 
-## Estados y coordinación
+## States and coordination
 
 ```mermaid
 stateDiagram-v2
     [*] --> Planned
     Planned --> Running
     Planned --> AwaitingApproval
-    AwaitingApproval --> Running: aprobado
-    AwaitingApproval --> Blocked: denegado o pendiente
+    AwaitingApproval --> Running: approved
+    AwaitingApproval --> Blocked: denied or pending
     Running --> Verifying
-    Verifying --> Passed: evidencia suficiente
-    Verifying --> Correction: hallazgos
-    Correction --> Running: quedan intentos
-    Correction --> Blocked: límite alcanzado
-    Verifying --> Inconclusive: falta evidencia
-    Running --> Blocked: impedimento
+    Verifying --> Passed: sufficient evidence
+    Verifying --> Correction: findings
+    Correction --> Running: attempts left
+    Correction --> Blocked: limit reached
+    Verifying --> Inconclusive: missing evidence
+    Running --> Blocked: impediment
     Passed --> [*]
 ```
 
-Estado por tarea y sesión, no solo por mensaje. Inicialmente usar registros Markdown/YAML en el espacio de trabajo de planificación o sesión; no crear archivos en repositorios de usuario fuera del alcance autorizado. Máximo tres correcciones y tres tareas independientes simultáneas como política inicial, no como garantía técnica. No repetir una estrategia fallida sin diagnóstico; escalar antes si falta permiso, existe riesgo o no se progresa. No delegar la misma escritura a dos agentes; los revisores pueden leer el mismo snapshot estable en paralelo.
+Track state per task and session, not only per message. Initially use Markdown/YAML records in the planning or session workspace; do not create files in user repositories outside the authorized scope. At most three corrections and three simultaneous independent tasks, as an initial policy rather than a technical guarantee. Do not repeat a failed strategy without a diagnosis; escalate earlier if a permission is missing, there is a risk or there is no progress. Never delegate the same write to two agents; reviewers may read the same stable snapshot in parallel.
 
-## Contrato de delegación (ejemplo)
+## Delegation contract (example)
 
 ```yaml
 task:
   id: TASK-001
   parent: FEATURE-001
-  objective: Implementar paginación de clientes
+  objective: Implement customer pagination
   scope:
     allowed_paths: [src/customers/, tests/customers/]
     excluded_paths: [deployment/]
-  baseline: referencia del checkout y cambios preexistentes
+  baseline: checkout reference and pre-existing changes
   dependencies: []
   constraints: [CTRL-01, CTRL-02, CTRL-03, PERF-01, TEST-01]
   relevant_skills: [technology-discovery, tdd]
   acceptance_criteria:
     - id: AC-01
-      description: Respeta contrato público de paginación
+      description: Respects the public pagination contract
     - id: AC-02
-      description: No introduce consultas N+1
+      description: Introduces no N+1 queries
   verification:
-    - Tests de contrato y casos límite
-    - Medición o inspección verificable de consultas
+    - Contract and edge-case tests
+    - Verifiable measurement or inspection of the queries
   approvals: []
 ```
 
@@ -67,13 +69,13 @@ task:
 result:
   task_id: TASK-001
   status: completed # completed | failed | blocked | partial
-  summary: Implementación y validación realizadas
-  modified_files: [] # rellenar realmente
+  summary: Implementation and validation done
+  modified_files: [] # fill in with the real files
   decisions: []
   evidence:
     - criterion: AC-01
-      command: comando real ejecutado
-      exit_code: null # reemplazar por resultado real, null si no se ejecutó
+      command: real command that was run
+      exit_code: null # replace with the real result; null if not run
       outcome: not_run
       artifact: null
   deviations: []
@@ -81,20 +83,20 @@ result:
   known_limitations: []
 ```
 
-Estos formatos son contratos propuestos; el implementador debe validar campos obligatorios y estados si los usa como datos. Un `completed` del worker no es un PASS global. No usar valores de ejemplo como evidencia real.
+These formats are proposed contracts; whoever implements them must validate required fields and states when using them as data. A worker's `completed` is not a global PASS. Never use example values as real evidence.
 
-## TDD y revisión
+## TDD and review
 
-Test Engineer define comportamiento y ejecuta RED; Developer implementa GREEN y REFACTOR; reejecutar tests. Para cambios pequeños, Developer puede asumir todo el ciclo. Guardar evidencia mínima con comando, código de salida y causa del fallo esperado. No considerar un error de infraestructura como RED válido. En refactor puro partir de tests verdes y conservar comportamiento. Si TDD no es viable, justificar y aplicar alternativa; no fingir historial.
+The Test Engineer defines the behavior and runs RED; the Developer implements GREEN and REFACTOR; the tests are run again. For small changes, the Developer may own the whole cycle. Keep minimal evidence: command, exit code and the cause of the expected failure. An infrastructure error is not a valid RED. A pure refactor starts from green tests and preserves behavior. If TDD is not feasible, justify it and apply an alternative; never fake a history.
 
-Reviewer inspecciona diff final y contexto de contratos, con independencia del autor. Si modifica el código otro agente después de revisar, invalidar la aprobación para los cambios afectados. Clasificar hallazgos:
+The Reviewer inspects the final diff and the contract context, independently of the author. If another agent modifies the code after the review, the approval is void for the affected changes. Classify findings:
 
-| Severidad | Criterio | Bloqueo |
+| Severity | Criterion | Blocking |
 |---|---|---|
-| P0 | Pérdida de datos, vulnerabilidad grave, fallo crítico | Sí |
-| P1 | Bug, regla MUST incumplida, regresión relevante | Sí |
-| P2 | Problema de mantenibilidad o riesgo menor | Según impacto/regla |
-| P3 | Sugerencia opcional | No |
+| P0 | Data loss, serious vulnerability, critical failure | Yes |
+| P1 | Bug, broken MUST rule, relevant regression | Yes |
+| P2 | Maintainability problem or minor risk | Depending on impact/rule |
+| P3 | Optional suggestion | No |
 
 ```yaml
 finding:
@@ -103,35 +105,35 @@ finding:
   rule: ERR-02
   category: error-handling
   location: src/example.ts:84
-  evidence: La excepción se captura y se devuelve éxito
-  impact: El consumidor cree que la operación ha concluido
-  recommendation: Propagar un error significativo en el límite correcto
+  evidence: The exception is caught and success is returned
+  impact: The consumer believes the operation has completed
+  recommendation: Propagate a meaningful error at the correct boundary
   blocking: true
 ```
 
-El revisor no modifica archivos. Si hay disputa, el Tech Lead pide evidencia adicional; no rebaja severidad para cerrar una tarea. El autor corrige, el revisor comprueba la corrección y se reejecutan gates afectados.
+The reviewer does not modify files. In a dispute, the Tech Lead asks for additional evidence; it never lowers a severity to close a task. The author fixes, the reviewer checks the fix and the affected gates are run again.
 
-## Worktrees e integración
+## Worktrees and integration
 
-Checkout compartido por defecto para TDD y tareas dependientes. Worktree aislado si hay implementaciones alternativas o tareas de escritura independientes. Antes de crear: identificar rama/base exacta, cambios no comprometidos, rutas, permisos, estrategia de integración y limpieza. No copiar cambios ajenos implícitamente. No paralelizar tests que comparten recursos mutables sin aislamiento. Cada sesión recibe el contrato completo. Integrar únicamente con autorización apropiada, revisando diff y conflictos; ejecutar pruebas de integración sobre el resultado combinado. No borrar worktrees con cambios pendientes. Los merges que requieran commits siguen política de aprobación.
+Use the shared checkout by default for TDD and dependent tasks. Use an isolated worktree for alternative implementations or independent write tasks. Before creating one, identify the exact branch or base, uncommitted changes, paths, permissions, integration strategy and cleanup. Never copy other people's changes implicitly. Do not parallelize tests that share mutable resources without isolation. Every session receives the full contract. Integrate only with the appropriate authorization, reviewing the diff and conflicts; run integration tests on the combined result. Never delete worktrees with pending changes. Merges that require commits follow the approval policy.
 
-## Quality Gate y entrega
+## Quality gate and delivery
 
-Ejecutar herramientas existentes: compilación, tests, lint, type checking, análisis estático, comprobaciones de arquitectura y seguridad según stack. No imponer herramientas nuevas sin aprobación; una regla automatizable debe tener preferencia sobre juicio LLM cuando sea posible. Comparar con baseline, registrar comando, salida relevante, exit code y cobertura del criterio. No usar solo porcentaje de cobertura ni puntuaciones agregadas. Un fallo nuevo bloquea; uno preexistente se documenta y puede impedir certificar el resultado. Si no hay herramienta o entorno, declarar NOT RUN y motivo; no presentar PASS si falta evidencia obligatoria.
+Run the existing tools: build, tests, lint, type checking, static analysis, and architecture and security checks according to the stack. Do not impose new tools without approval; prefer an automatable rule over LLM judgment whenever possible. Compare against the baseline and record the command, the relevant output, the exit code and the criterion it covers. Do not rely only on coverage percentages or aggregate scores. A new failure blocks; a pre-existing one is documented and may prevent certifying the result. If a tool or environment is missing, declare NOT RUN and the reason; never present PASS when mandatory evidence is missing.
 
-Informe final:
+Final report:
 
 ```yaml
 status: PASS # PASS | FAIL | INCONCLUSIVE | BLOCKED
-summary: resultado
-acceptance: [] # criterio, estado y evidencia
+summary: result
+acceptance: [] # criterion, status and evidence
 changed_files: []
-verification: [] # comandos, resultados y no ejecutados
-review: [] # hallazgos y resolución
-exceptions: [] # regla, justificación y autorización
+verification: [] # commands, results and what was not run
+review: [] # findings and resolution
+exceptions: [] # rule, justification and authorization
 limitations: []
 pending_actions: []
 remote_push: false
 ```
 
-Mantener trazabilidad sin incluir secretos ni copiar datos sensibles. No generar commits ni pushes de forma implícita. La Definition of Done está en CONSTITUTION.md.
+Keep traceability without including secrets or copying sensitive data. Never create commits or pushes implicitly. The Definition of Done is in CONSTITUTION.md.

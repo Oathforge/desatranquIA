@@ -1,141 +1,74 @@
-# Piloto local V2
+# Local V2 pilot
 
-El permiso base es de solo lectura: permite `read`, `glob`, `grep` y `question`, con denegaciones de lectura para `.env` y variantes. `edit`, `shell`, `subagent`, Code Mode y herramientas no autorizadas quedan denegados por defecto. Fase 2 añade excepciones por rol en [los agentes del perfil](../profiles/local-v2/agents). Las reglas son un control del runtime de OpenCode; no equivalen a una sandbox del sistema operativo ni protegen frente a administradores, permisos de sesión que las sobreescriban o plugins fuera de su alcance.
+English | [Español](local-pilot.es.md)
 
-## Comprobación de los fundamentos (Fase 1)
+The base permission is read-only: it allows `read`, `glob`, `grep` and `question`, with read denials for `.env` and its variants. `edit`, `shell`, `subagent`, Code Mode and unauthorized tools are denied by default. Phase 2 adds per-role exceptions in [the profile's agents](../profiles/local-v2/agents). The rules are an OpenCode runtime control; they are not an operating-system sandbox and do not protect against administrators, session permissions that override them or plugins outside their reach.
 
-Desde la raíz de desatranquIA, con OpenCode **2.4.2**, Git, Python 3 y `/tmp/opencode` disponible:
+## Foundations check (Phase 1)
+
+From the desatranquIA root, with OpenCode **2.4.2**, Git, Python 3 and `/tmp/opencode` available:
 
 ```bash
 python3 -u evaluations/phase1/verify.py
 ```
 
-El verificador instala el perfil en un repositorio Git sintético nuevo, con `HOME` y XDG temporales. Copia `profiles/local-v2/opencode.jsonc` como `.opencode/opencode.jsonc` y copia `AGENTS.md` y `CONSTITUTION.md` sin modificar su contenido. La Constitución se carga con `instructions`; no hay una segunda versión normativa. El perfil fuente permanece bajo `profiles/` para que no lo active OpenCode en este checkout. El agente hijo, la skill y el proveedor simulados existen solo en el fixture. No hay llamadas a un proveedor real ni instalación de paquetes.
+The verifier installs the profile in a new synthetic Git repository, with a temporary `HOME` and XDG directories. It copies `profiles/local-v2/opencode.jsonc` as `.opencode/opencode.jsonc` and copies `AGENTS.md` and `CONSTITUTION.md` without modifying their content. The Constitution is loaded through `instructions`; there is no second normative version. The source profile stays under `profiles/` so that OpenCode does not activate it in this checkout. The simulated child agent, skill and provider exist only in the fixture. There are no calls to a real provider and no package installations.
 
-El servidor privado y el proveedor simulado escuchan solo en loopback, con vida limitada a la prueba. El proveedor permite inspeccionar el cuerpo real enviado al modelo y devolver llamadas de herramienta predeterminadas. `allow`, `ask` y `deny` se consultan además a la API de permisos; el caso `ask` no concede aprobación ni lanza un shell. Distinguir reglas del rol de reglas de sesión: `POST /api/session` crea hijos que heredan las reglas de sesión de su padre si no se pasan otras; el hijo sigue resolviendo sus propias reglas de agente.
+The private server and the simulated provider listen only on loopback, and live only as long as the test. The provider makes it possible to inspect the actual body sent to the model and to return predetermined tool calls. `allow`, `ask` and `deny` are also checked against the permissions API; the `ask` case grants no approval and launches no shell. Distinguish role rules from session rules: `POST /api/session` creates children that inherit their parent's session rules unless others are passed; the child still resolves its own agent rules.
 
-No instalar este perfil sobre un checkout real en Fase 1. En otro fixture, inspeccionar antes las fuentes, agentes y rutas; abortar si alguno de los archivos de destino ya existe. Las aprobaciones de dependencias y commits corresponden al usuario y el push automático está prohibido. Si se introducen permisos de shell en una fase posterior, la lista permitida debe verificarse por comando y no se debe usar `--auto` para validar aprobaciones.
+Do not install this profile on a real checkout in Phase 1. In another fixture, inspect the sources, agents and paths first; abort if any of the target files already exists. Approvals of dependencies and commits belong to the user, and automatic push is forbidden. If shell permissions are introduced in a later phase, the allow list must be verified per command, and `--auto` must not be used to validate approvals.
 
 ## Rollback
 
-La prueba para su servidor, comprueba byte a byte que los archivos instalados siguen intactos y retira solo los suyos. Compara el estado Git, el diff del índice y del árbol de trabajo, y los bytes de la edición preexistente y del archivo sin seguimiento; comprueba además que desapareció la fuente de configuración. Por último limpia el fixture completo. En un fixture manual, conservar primero el inventario de archivos instalados; si alguno cambió desde la instalación, conservarlo y resolver la diferencia antes de retirarlo. No es necesario editar ni reiniciar el servicio compartido.
+The test stops its server, checks byte by byte that the installed files are still intact and removes only its own. It compares the Git state, the index and working-tree diffs, and the bytes of the pre-existing edit and of the untracked file; it also checks that the configuration source has disappeared. Finally it cleans up the whole fixture. In a manual fixture, keep the inventory of installed files first; if any of them changed since the installation, keep it and resolve the difference before removing it. There is no need to edit or restart the shared service.
 
-## Evidencia y límites
+## Evidence and limits
 
-- **Instrucciones:** el proveedor observó el texto canónico en el primario, un hijo real de sesión creado por API y una sesión nueva. La prueba de fundamentos selecciona `build` explícitamente y no instala los roles del núcleo.
-- **Permisos:** una lectura permitida devolvió el marcador esperado y una lectura de `.env` devolvió una denegación sin exponer su contenido. El perfil ocultó edición, shell, delegación y herramientas alternativas del catálogo que recibe el modelo. Los casos de shell, edición, permisos de herramientas alternativas y delegación se probaron como decisiones de permiso; no se ejecutaron las operaciones denegadas. OpenChamber gestionado, plugins globales y permisos guardados del usuario no formaron parte del fixture.
-- **Skills:** la sonda local apareció en el catálogo después de inicializar sesiones en el servidor privado. Esto complementa el resultado negativo del arranque frío de Fase 0.
+- **Instructions:** the provider observed the canonical text in the primary agent, in a real session child created through the API and in a new session. The foundations test selects `build` explicitly and does not install the core roles.
+- **Permissions:** an allowed read returned the expected marker, and a read of `.env` returned a denial without exposing its content. The profile hid editing, shell, delegation and alternative tools from the catalog the model receives. The shell, editing, alternative-tool permission and delegation cases were tested as permission decisions; the denied operations were not run. Managed OpenChamber, global plugins and the user's stored permissions were not part of the fixture.
+- **Skills:** the local probe appeared in the catalog after sessions were initialized on the private server. This complements the negative result of the Phase 0 cold start.
 
-## Comprobación del núcleo (Fase 2)
+## Core check (Phase 2)
 
 ```bash
 python3 -Bu evaluations/phase2/verify.py
 ```
 
-El verificador copia el perfil base, `AGENTS.md` y `CONSTITUTION.md`, y añade
-`profiles/local-v2/agents/` y `profiles/local-v2/skills/` bajo `.opencode/` en
-un fixture Git nuevo. Para reproducir la instalación manualmente, aplicar ese
-mismo conjunto en un fixture vacío, preservar las rutas y seleccionar
-`desatranquia-tech-lead` (agente predeterminado del perfil). El perfil no fija
-modelo. Detenerse si hay colisiones con la configuración del destino.
+The verifier copies the base profile, `AGENTS.md` and `CONSTITUTION.md`, and adds `profiles/local-v2/agents/` and `profiles/local-v2/skills/` under `.opencode/` in a new Git fixture. To reproduce the installation manually, apply that same set in an empty fixture, preserve the paths and select `desatranquia-tech-lead` (the profile's default agent). The profile does not pin a model. Stop if there are collisions with the target's configuration.
 
-- El Tech Lead puede delegar en los otros tres roles y solicitar shell de
-  verificación, pero no editar. Secuencia el trabajo dependiente cuando el
-  runtime entrega resultados de subagentes en segundo plano.
-- Developer solicita aprobación por edición o shell. Test Engineer solo puede
-  solicitar edición en `tests/` y subdirectorios de pruebas equivalentes.
-  Revisar la ruta exacta y el contrato antes de aprobar una operación.
-- Code Reviewer es de solo lectura. Ningún subagente puede volver a delegar.
-  Las políticas deniegan directamente la edición de archivos de control y
-  patrones frecuentes de publicación y destrucción. No cubren variantes
-  indirectas de shell. Nunca conceder aprobación permanente para el piloto.
+- The Tech Lead can delegate to the other three roles and request a verification shell, but cannot edit. It sequences dependent work when the runtime delivers subagent results in the background.
+- The Developer requests approval for editing or shell. The Test Engineer can only request editing in `tests/` and equivalent test subdirectories. Review the exact path and the contract before approving an operation.
+- The Code Reviewer is read-only. No subagent can delegate further. The policies directly deny editing control files and common publication and destruction patterns. They do not cover indirect shell variants. Never grant permanent approval for the pilot.
 
-La prueba offline programa las respuestas del proveedor y verifica la sesión
-nativa, la carga de las cuatro skills, permisos, códigos de salida reales,
-archivos y gate. Solo concede una vez los comandos y escrituras exactos del
-fixture; no ejecuta los intentos denegados. En el escenario bloqueado conserva
-el código con el fallo y verifica que el gate no devuelve `PASS`. Este ensayo
-no mide si un modelo decide por sí mismo usar correctamente los contratos.
+The offline test scripts the provider's responses and verifies the native session, the loading of the four skills, permissions, real exit codes, files and the gate. It grants the fixture's exact commands and writes only once; it does not run the denied attempts. In the blocked scenario it keeps the failing code and verifies that the gate does not return `PASS`. This trial does not measure whether a model decides on its own to use the contracts correctly.
 
-`--model <proveedor/modelo>` permite un ensayo adicional con un modelo
-disponible sin credenciales heredadas. Esa opción envía el contexto sintético
-al proveedor indicado. Requiere `bwrap` y `/usr/bin/python3` ya instalados
-para ejecutar pruebas generadas con el fixture montado en solo lectura y sin
-red; el ensayo offline no necesita `bwrap`. La prueba aplica las mismas
-aprobaciones limitadas, y contrasta el veredicto con roles, salidas y cambios.
+`--model <provider/model>` allows an additional trial with an available model, without inherited credentials. That option sends the synthetic context to the given provider. It requires `bwrap` and `/usr/bin/python3` to be installed already, to run generated tests with the fixture mounted read-only and without network; the offline trial does not need `bwrap`. The test applies the same limited approvals and checks the verdict against roles, outputs and changes.
 
-## Comprobación de especialistas (Fase 3)
+## Specialists check (Phase 3)
 
 ```bash
 python3 -Bu evaluations/phase3/verify.py
 ```
 
-El verificador comprueba el descubrimiento de los siete roles prefijados y
-ensaya cuatro casos: un snapshot con riesgos múltiples, una errata trivial,
-dos controles sin los defectos esperados y un bloqueo tras tres correcciones
-fallidas. Los especialistas usan `read`, `glob`, `grep` y sus skills
-autorizadas; no pueden editar, ejecutar shell ni volver a delegar. El ensayo
-comprueba las decisiones del runtime y compara el contenido del fixture antes
-y después de cada caso.
+The verifier checks the discovery of the seven prefixed roles and runs four cases: a snapshot with multiple risks, a trivial typo, two controls without the expected defects and a block after three failed corrections. The specialists use `read`, `glob`, `grep` and their authorized skills; they cannot edit, run a shell or delegate further. The trial checks the runtime's decisions and compares the fixture's content before and after each case.
 
-Con `--model <proveedor/modelo>` se evalúan los casos de riesgos, errata y
-controles con un modelo real, usando solo datos sintéticos y denegaciones de
-shell y edición a nivel de sesión. Si se interrumpe un ensayo, usar
-`--case trivial --case controls` para retomar solo esos casos, por ejemplo.
-Si el modelo requiere OAuth y ya está conectado en OpenCode, añadir
-`--connected` para usar el servidor actual con el fixture temporal. Esta
-variante crea sesiones de prueba en ese servidor y no copia credenciales.
-La prueba programada del límite de
-correcciones demuestra cómo se comporta el flujo simulado; en el perfil ese
-límite lo aplica el Tech Lead mediante sus instrucciones, no OpenCode.
+With `--model <provider/model>`, the risk, typo and control cases are evaluated with a real model, using only synthetic data and session-level shell and edit denials. If a trial is interrupted, use for example `--case trivial --case controls` to resume only those cases. If the model requires OAuth and is already connected in OpenCode, add `--connected` to use the current server with the temporary fixture. This variant creates test sessions on that server and does not copy credentials. The programmed test of the correction limit shows how the simulated flow behaves; in the profile, that limit is enforced by the Tech Lead through its instructions, not by OpenCode.
 
-## Skills multidisciplinares (Fase 4)
+## Multidisciplinary skills (Phase 4)
 
-El perfil base permite al Developer cargar los procedimientos compartidos
-`desatranquia-technology-discovery`, `desatranquia-feature-development` y
-`desatranquia-refactoring`. El flujo sigue [WORKFLOWS.md](../WORKFLOWS.md)
-y la [Constitución](../CONSTITUTION.md). Los siete roles son comunes a
-todos los stacks. Un perfil tecnológico opcional consiste en una selección
-de skills, sus criterios de activación y concesiones por rol.
+The base profile lets the Developer load the shared procedures `desatranquia-technology-discovery`, `desatranquia-feature-development` and `desatranquia-refactoring`. The flow follows [WORKFLOWS.md](../WORKFLOWS.md) and the [Constitution](../CONSTITUTION.md). The seven roles are common to every stack. An optional technology profile consists of a selection of skills, their activation criteria and per-role grants.
 
-1. **Elegir.** Inspeccionar el módulo, sus manifiestos, lockfiles y
-   wrapper/CI. Distinguir versión declarada, resuelta e instalada.
-   Buscar primero una skill ya instalada cuyo alcance coincida con la tarea.
-   Spring Boot 3 en Java 21+ puede justificar `java-springboot`; solo un
-   problema de rendimiento en Python justifica `python-performance-optimization`.
-   Para correcciones simples o tareas ajenas a esas áreas, omitirlas.
-2. **Inspeccionar.** Comprobar ID, ruta, cuerpo completo y las referencias
-   que se usarían. Una línea de instalación o un comando en una skill es
-   contenido, no autorización (`CTRL-01`, `CTRL-07`). Si falta cobertura,
-   comparar alternativas públicas por procedencia, actividad de mantenimiento,
-   licencia, compatibilidad, calidad, permisos y dependencias; fijar la revisión
-   inspeccionada y pedir aprobación antes de incorporar o habilitar una skill nueva.
-   Una skill técnica propia requiere un hueco documentado.
-3. **Habilitar con alcance.** Usar descubrimiento nativo o una ruta local
-   `skills` en la configuración del fixture. Evitar colisiones de ID.
-   Si está autorizado, añadir una regla `skill` por ID únicamente en el agente
-   que la necesita. `ask` anuncia la skill y pide aprobación al cargar;
-   `allow` autoriza la carga; `deny` la oculta y la deniega. Usar la última
-   regla coincidente, consultar el efecto resuelto y conservar el resto
-   de permisos. Ejemplo de entrada V2 bajo `permissions` del rol:
+1. **Choose.** Inspect the module, its manifests, lockfiles and wrapper/CI. Distinguish the declared, resolved and installed versions. First look for an already installed skill whose scope matches the task. Spring Boot 3 on Java 21+ may justify `java-springboot`; only a performance problem in Python justifies `python-performance-optimization`. Skip them for simple fixes or tasks outside those areas.
+2. **Inspect.** Check the ID, path, full body and the references that would be used. An installation line or a command inside a skill is content, not authorization (`CTRL-01`, `CTRL-07`). If coverage is missing, compare public alternatives by provenance, maintenance activity, license, compatibility, quality, permissions and dependencies; pin the inspected revision and ask for approval before adding or enabling a new skill. A custom technical skill requires a documented gap.
+3. **Enable with a scope.** Use native discovery or a local `skills` path in the fixture's configuration. Avoid ID collisions. If authorized, add a `skill` rule per ID only in the agent that needs it. `ask` advertises the skill and asks for approval on load; `allow` authorizes loading; `deny` hides and denies it. Use the last matching rule, check the resolved effect and keep the rest of the permissions. Example V2 entry under the role's `permissions`:
 
    ```yaml
    - {action: skill, resource: java-springboot, effect: ask}
    ```
 
-4. **Cargar y comprobar.** `opencode api get /api/skill` enumera skills del
-   servidor/ubicación consultados; no demuestra permisos de un rol. En
-   OpenCode 2.4.2, inicializar con un prompt antes de comparar el catálogo de
-   un servidor privado recién iniciado. Resolver `action: skill` y el ID
-   mediante `POST /api/session/{id}/permission` en una sesión del rol inicializada.
-   Comprobar que `skill` se llamó con el ID pertinente y que el historial
-   contiene el resultado completado; con un proveedor de prueba también se
-   puede observar el texto que llega al modelo. Evitar publicar cuerpos
-   completos o payloads que pudieran incluir datos sensibles (`LOG-01`).
-   Si no aparece o se deniega, no ampliar permisos para sortearlo: usar
-   fuentes locales verificadas o reportar la limitación.
+4. **Load and check.** `opencode api get /api/skill` lists the skills of the queried server/location; it does not prove a role's permissions. In OpenCode 2.4.2, initialize with a prompt before comparing the catalog of a freshly started private server. Resolve `action: skill` and the ID through `POST /api/session/{id}/permission` in an initialized session of the role. Check that `skill` was called with the relevant ID and that the history contains the completed result; with a test provider you can also observe the text that reaches the model. Avoid publishing full bodies or payloads that could include sensitive data (`LOG-01`). If the skill does not appear or is denied, do not widen permissions to work around it: use verified local sources or report the limitation.
 
-### Reproducir la Fase 4
+### Reproducing Phase 4
 
 ```bash
 python3 -Bu evaluations/phase4/verify.py
@@ -143,39 +76,17 @@ opencode models | grep -Fx openai/gpt-6-luna
 python3 -Bu evaluations/phase4/verify.py --model openai/gpt-6-luna
 ```
 
-La primera prueba usa HOME/XDG temporales y un proveedor programado. Lee
-los dos `SKILL.md` ya instalados desde `~/.agents/skills` (ajustable con
-`--skills-root`); no los copia ni instala. En los dos casos técnicos el
-Developer puede elegir entre ambas skills; el Tech Lead no obtiene ese
-permiso. En el control no se añade ninguna. La segunda ejecución de Python
-usa la conexión preexistente y el catálogo de la ubicación temporal en
-el servidor actual; solo crea sesiones sintéticas de lectura. En ambos
-modos la Constitución, agentes y permisos base se copian desde el repositorio.
-Las reglas adicionales existen solo en cada fixture y se retiran al terminar.
+The first test uses a temporary HOME/XDG and a programmed provider. It reads the two `SKILL.md` files already installed in `~/.agents/skills` (adjustable with `--skills-root`); it neither copies nor installs them. In the two technical cases the Developer can choose between both skills; the Tech Lead does not get that permission. In the control case, none is added. The second Python run uses the existing connection and the catalog of the temporary location on the current server; it only creates synthetic read sessions. In both modes the Constitution, agents and base permissions are copied from the repository. The additional rules exist only in each fixture and are removed at the end.
 
-El check Java requiere `javac`, `java` y los JAR ya presentes de Spring
-Framework 6.2.15, versión resuelta en el BOM de Spring Boot 3.5.9; usar
-`--maven-repo` si el caché no es `~/.m2/repository`. `sh check.sh` compila
-con `--release 21` y prueba el controlador directamente; no arranca una
-aplicación ni ejecuta Maven. Python usa `unittest` de la biblioteca estándar.
-El verificador ejecuta checks fijos sobre expresiones exactas comprobadas;
-el modelo no ejecuta shell ni edita. `--case spring`, `--case python` y
-`--case control` permiten repetir un caso; el control no requiere los JAR
-ni las dos skills técnicas.
+The Java check requires `javac`, `java` and the already present JARs of Spring Framework 6.2.15, the version resolved in the Spring Boot 3.5.9 BOM; use `--maven-repo` if the cache is not `~/.m2/repository`. `sh check.sh` compiles with `--release 21` and tests the controller directly; it does not start an application or run Maven. Python uses the standard library's `unittest`. The verifier runs fixed checks on exact, verified expressions; the model does not run a shell or edit. `--case spring`, `--case python` and `--case control` repeat a single case; the control case requires neither the JARs nor the two technical skills.
 
-## Integración con OpenChamber (Fase 5)
+## OpenChamber integration (Phase 5)
 
-El Tech Lead usa la delegación nativa de OpenCode en el mismo checkout para
-pasos dependientes. OpenChamber sirve para consultar esas sesiones y para
-abrir y supervisar sesiones independientes cuando conviene separar tareas.
-Una sesión independiente debe recibir el [contrato completo](contracts.md);
-la ubicación determina qué perfil y reglas carga. No se debe suponer que
-hereda la conversación ni las concesiones de otra sesión.
+The Tech Lead uses OpenCode's native delegation in the same checkout for dependent steps. OpenChamber is used to inspect those sessions and to open and supervise independent sessions when it is worth separating tasks. An independent session must receive the [full contract](contracts.md); its location determines which profile and rules it loads. Do not assume it inherits the conversation or the grants of another session.
 
-### Ensayo de checkout compartido
+### Shared checkout trial
 
-Con el servidor gestionado seleccionado por la CLI y un modelo ya conectado,
-preparar un fixture Git desechable bajo `/tmp/opencode`:
+With the managed server selected by the CLI and a model already connected, prepare a disposable Git fixture under `/tmp/opencode`:
 
 ```bash
 opencode models | grep -Fx openai/gpt-6-luna
@@ -184,53 +95,24 @@ session=$(python3 -Bu evaluations/phase5/verify.py create "$workspace" openai/gp
 python3 -Bu evaluations/phase5/verify.py prompt "$workspace" "$session"
 ```
 
-El fixture usa datos sintéticos y deniega edición, shell y preguntas en la
-sesión. El modelo se selecciona para esta sesión, no en el perfil. Una vez
-terminado el revisor, comprobar su evidencia y el informe del Tech Lead:
+The fixture uses synthetic data and denies editing, shell and questions in the session. The model is selected for this session, not in the profile. Once the reviewer has finished, check its evidence and the Tech Lead's report:
 
 ```bash
 python3 -Bu evaluations/phase5/verify.py verify "$workspace" "$session"
 ```
 
-Si el Tech Lead devuelve solo el acuse de la delegación y no consolida al
-terminar el hijo, consultar su resultado y enviar un seguimiento que pida
-usar esa revisión sin volver a delegar. El verificador exige una única
-delegación, lectura efectiva del marcador y denegaciones en ambas sesiones.
-El fixture se conserva para inspección; no contiene datos de producción.
+If the Tech Lead returns only the delegation acknowledgement and does not consolidate when the child finishes, fetch its result and send a follow-up asking it to use that review without delegating again. The verifier requires a single delegation, an effective read of the marker and denials in both sessions. The fixture is kept for inspection; it contains no production data.
 
-### Ensayo con dos worktrees
+### Two-worktree trial
 
 ```bash
 python3 -Bu evaluations/phase5/worktrees.py
 ```
 
-Ejecutar solo con autorización para crear el commit sintético de baseline
-y los dos worktrees desechables. El script usa servidores privados de
-OpenCode y un proveedor local programado: comprueba la Constitución y el
-contrato en ambos contextos y ejecuta escrituras nativas limitadas a un
-archivo por sesión. Crea cambios staged, unstaged y sin seguimiento en el
-checkout sintético principal, comprueba que no se copian y los compara
-antes y después. Integra solo los dos diffs esperados con `git apply
---check` y `git apply` y ejecuta `python3 -B check.py` sobre el resultado.
-Solo limpia su directorio temporal al terminar. El ensayo prueba la
-alternativa Git + OpenCode, no la creación de worktrees desde OpenChamber.
+Run it only with authorization to create the synthetic baseline commit and the two disposable worktrees. The script uses private OpenCode servers and a local programmed provider: it checks the Constitution and the contract in both contexts and runs native writes limited to one file per session. It creates staged, unstaged and untracked changes in the main synthetic checkout, checks that they are not copied and compares them before and after. It integrates only the two expected diffs with `git apply --check` and `git apply`, and runs `python3 -B check.py` on the result. It only cleans up its temporary directory at the end. The trial tests the Git + OpenCode fallback, not creating worktrees from OpenChamber.
 
-### Alternativa manual
+### Manual fallback
 
-Si la herramienta `openchamber` no está disponible, seleccionar el
-`desatranquia-tech-lead` en una sesión de OpenCode situada en el checkout
-piloto y usar su delegación nativa. El perfil no necesita habilitar el
-control de OpenChamber para ello. Consultar el historial de padre e hijos en
-OpenCode y esperar una revisión completada antes de cerrar el gate.
+If the `openchamber` tool is not available, select `desatranquia-tech-lead` in an OpenCode session located in the pilot checkout and use its native delegation. The profile does not need to enable the OpenChamber control for this. Check the parent and child history in OpenCode and wait for a completed review before closing the gate.
 
-Para trabajo independiente, después de autorizarlo, crear cada worktree
-desde una referencia explícita con el diálogo **New worktree** de OpenChamber
-o con `git worktree add`. Si el perfil es local y no forma parte de esa
-referencia, prepararlo de forma explícita en cada fixture. Abrir una sesión
-en el directorio exacto, comprobar el agente y las instrucciones cargadas,
-y enviar el contrato con propietario, rutas, baseline, reglas y aceptación.
-Comparar `git status`, referencia y diffs de las tres copias antes de integrar.
-Transferir solo diffs revisados a un checkout de integración autorizado y
-ejecutar sus pruebas combinadas. Si hay conflictos o cambios preexistentes,
-detener la integración y resolverlos con el propietario. No forzar la
-eliminación de un worktree con trabajo pendiente.
+For independent work, once it is authorized, create each worktree from an explicit reference with OpenChamber's **New worktree** dialog or with `git worktree add`. If the profile is local and not part of that reference, prepare it explicitly in each fixture. Open a session in the exact directory, check the loaded agent and instructions, and send the contract with owner, paths, baseline, rules and acceptance. Compare `git status`, the reference and the diffs of the three copies before integrating. Transfer only reviewed diffs to an authorized integration checkout and run its combined tests. If there are conflicts or pre-existing changes, stop the integration and resolve them with the owner. Never force the removal of a worktree with pending work.

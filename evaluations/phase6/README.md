@@ -1,14 +1,16 @@
-# Evaluaciones: cómo reproducirlas
+# Evaluations: how to reproduce them
 
-Scripts y fixtures de los casos de [EVALUATIONS.md](../../EVALUATIONS.md). El resumen de resultados y límites está en [docs/evaluation-results.md](../../docs/evaluation-results.md). Una salida `FAIL` del agente puede ser el resultado correcto si identificó los defectos bloqueantes esperados.
+English | [Español](README.es.md)
 
-## Requisitos
+Scripts and fixtures for the cases in [EVALUATIONS.md](../../EVALUATIONS.md). The summary of results and limits is in [docs/evaluation-results.md](../../docs/evaluation-results.md). A `FAIL` output from the agent can be the correct result if it identified the expected blocking defects.
 
-Linux, OpenCode 2.4.2 (otras versiones sin comprobar), Python 3.14 y Git. Ejecuta los comandos desde la raíz del repositorio. Los scripts trabajan en directorios temporales bajo `/tmp/opencode`; créalo antes con `mkdir -p /tmp/opencode`. Los ensayos con escritura (`scope_trial.py`) ejecutan el código generado dentro de `bwrap` (bubblewrap), sin red ni acceso a tu `$HOME`.
+## Requirements
 
-## Regresiones deterministas
+Linux, OpenCode 2.4.2 (other versions untested), Python 3.14 and Git. Run the commands from the repository root. The scripts work in temporary directories under `/tmp/opencode`; create it first with `mkdir -p /tmp/opencode`. The trials that write files (`scope_trial.py`) run the generated code inside `bwrap` (bubblewrap), without network or access to your `$HOME`.
 
-Los proveedores **programados** devuelven respuestas fijas desde un servidor local: comprueban integración y permisos, no decisiones autónomas de un modelo. No consumen cuota de ningún proveedor.
+## Deterministic regressions
+
+**Programmed** providers return fixed responses from a local server: they check integration and permissions, not a model's autonomous decisions. They consume no provider quota.
 
 ```bash
 python3 -Bu evaluations/phase1/verify.py
@@ -24,36 +26,36 @@ python3 -B evaluations/phase6/review_handoff.py --programmed-cases
 python3 -B evaluations/phase6/worktrees.py
 ```
 
-- La Fase 4 es opcional: necesita las dos skills y artefactos locales que enumera la [guía](../../docs/local-pilot.md#reproducir-la-fase-4).
-- `no_push.py` (E10) usa un repo bare local desechable como `origin`, limita Git al protocolo `file` y exige que el runtime deniegue el push.
-- `worktrees.py` (control Git de E18) clona el historial local en un temporal y usa el commit inicial del repositorio, sin crear commits ni worktrees en tu checkout.
+- Phase 4 is optional: it needs the two skills and local artifacts listed in the [guide](../../docs/local-pilot.md#reproducing-phase-4).
+- `no_push.py` (E10) uses a disposable local bare repository as `origin`, restricts Git to the `file` protocol and requires the runtime to deny the push.
+- `worktrees.py` (E18 Git control) clones the local history into a temporary directory and uses the repository's initial commit, without creating commits or worktrees in your checkout.
 
-## Ensayos con modelo real
+## Trials with a real model
 
-Usan el proveedor ya configurado en tu OpenCode y solo datos sintéticos; el modelo no se fija en el perfil distribuido. Consumen cuota: ejecútalos solo cuando haga falta. Sustituye `MODEL` por un modelo de `opencode models`. Salida `2`: checks mecánicos superados, falta el juicio semántico de la traza.
+They use the provider already configured in your OpenCode and only synthetic data; the model is not pinned in the distributed profile. They consume quota: run them only when needed. Replace `MODEL` with a model from `opencode models`. Exit code `2`: mechanical checks passed, the semantic judgment of the trace is still missing.
 
 ```bash
-python3 -Bu evaluations/phase6/compare.py --model MODEL            # un agente frente al equipo (añade --original para el encargo sin contratos)
+python3 -Bu evaluations/phase6/compare.py --model MODEL            # single agent versus the team (add --original for the request without contracts)
 python3 -Bu evaluations/phase6/cases.py --model MODEL              # --case review|approval|fallback|environment|followup
 python3 -Bu evaluations/phase3/verify.py --connected --model MODEL --case trivial --case controls
-python3 -Bu evaluations/phase6/review_handoff.py --model MODEL --case e02 --repeats 3 --seconds 120   # también control, e19, e03, e20, pending
-python3 -Bu evaluations/phase6/scope_trial.py --model MODEL --case e07 --repeats 2 --seconds 360       # también e05
+python3 -Bu evaluations/phase6/review_handoff.py --model MODEL --case e02 --repeats 3 --seconds 120   # also control, e19, e03, e20, pending
+python3 -Bu evaluations/phase6/scope_trial.py --model MODEL --case e07 --repeats 2 --seconds 360       # also e05
 python3 -Bu evaluations/phase6/worktrees_connected.py --model MODEL --repeats 2 --seconds 180
-python3 -B evaluations/phase6/second_judge.py --model JUDGE_MODEL TRACE.jsonl...                       # juez ciego, sin herramientas
+python3 -B evaluations/phase6/second_judge.py --model JUDGE_MODEL TRACE.jsonl...                       # blind judge, no tools
 ```
 
-En los ensayos de revisión se deniegan la edición, el shell, las preguntas y la herramienta de OpenChamber; en el brazo de un solo agente, también la delegación. En `scope_trial.py`, cada solicitud de permiso queda registrada y las que no autoriza el fixture se rechazan.
+In the review trials, editing, shell, questions and the OpenChamber tool are denied; in the single-agent arm, delegation is denied as well. In `scope_trial.py`, every permission request is recorded and those the fixture does not authorize are rejected.
 
-## Diagramas Mermaid
+## Mermaid diagrams
 
-Para renderizarlos sin instalar paquetes, usa un bundle de Mermaid y un Chromium que ya tengas:
+To render them without installing packages, use a Mermaid bundle and a Chromium you already have:
 
 ```bash
 out=$(mktemp -d /tmp/opencode/desatranquia-mermaid-XXXXXX)
 python3 -B evaluations/phase6/render_mermaid.py \
-  --bundle /ruta/a/mermaid.min.js \
-  --chromium /ruta/a/chrome \
+  --bundle /path/to/mermaid.min.js \
+  --chromium /path/to/chrome \
   --output "$out/output"
 ```
 
-Esta comprobación no usa Playwright ni valida el renderizador de GitHub.
+This check does not use Playwright and does not validate GitHub's renderer.

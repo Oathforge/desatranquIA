@@ -290,9 +290,11 @@ class DistributableInstallerTest(ProjectTestCase):
 
     def test_published_instructions_name_the_pinned_release(self):
         url = f"releases/download/{pinned_version()}/install.sh"
-        self.assertIn(url, (ROOT / "README.md").read_text())
+        for document in ("README.md", "README.es.md"):
+            self.assertIn(url, (ROOT / document).read_text(), document)
         self.assertIn(url, INSTALL_SH.read_text())
-        self.assertIn(f"## {pinned_version()[1:]} ", (ROOT / "CHANGELOG.md").read_text())
+        for document in ("CHANGELOG.md", "CHANGELOG.es.md"):
+            self.assertIn(f"## {pinned_version()[1:]} ", (ROOT / document).read_text(), document)
 
     def test_build_refuses_a_version_other_than_the_pinned_one(self):
         result = subprocess.run([sys.executable, "-B", str(BUILD), "--version", "v9.9.9",

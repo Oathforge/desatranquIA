@@ -1,58 +1,60 @@
-# Compatibilidad del piloto
+# Pilot compatibility
 
-Comprobación de Fase 0, 2026-11-28. «Documentado» indica lo que describe la fuente oficial; «observado» se limita al entorno y al comando indicados. La documentación consultada es la edición pública vigente: Context7 no disponía de una edición indexada para las dos versiones exactas.
+English | [Español](compatibility.es.md)
 
-## Instalación observada
+Phase 0 check, 2026-11-28. "Documented" means what the official source describes; "observed" is limited to the stated environment and command. The documentation consulted is the current public edition: Context7 did not have an indexed edition for the two exact versions.
 
-| Comprobación | Resultado local |
+## Observed installation
+
+| Check | Local result |
 |---|---|
-| `uname -sm`, `command -v opencode openchamber` | Linux x86_64; CLI en `~/.opencode/bin/opencode` y `~/.bun/bin/openchamber`. |
-| `opencode --version`, `opencode api get /api/info` | CLI y servidor consultado: **2.4.2**. |
-| `openchamber --version`, `openchamber status` | CLI **2.8.1** y un daemon local activo; el estado no informa de la versión del proceso del daemon. |
-| `opencode debug paths`, `opencode debug config` | Configuración de usuario en `~/.config/opencode`; fuentes enumeradas: su `opencode.jsonc`, su directorio, `~/.config/openchamber/run/instances/<pid>/opencode.managed.json` y `~/.opencode`. Hay plugins y MCP existentes y una capa gestionada que registra el control de OpenChamber. No hay documento local del proyecto en esa lista. Se inspeccionaron rutas y estructura, sin conservar valores sensibles. |
-| `opencode debug agents` | Siete IDs integrados en este checkout: `build`, `compaction`, `explore`, `general`, `plan`, `summary` y `title`. No había archivos de agente en los directorios globales inspeccionados. Volver a comprobar colisiones en el piloto antes de activar el perfil. |
-| `opencode api get /openapi.json` | Operaciones V2 de lectura para agentes, skills, fuentes de configuración y entradas de instrucciones de sesión (estas últimas experimentales). |
-| `opencode api get /api/skill` en el entorno actual | `data` contiene 11 entradas, incluidas `verification-planning` y `openchamber-extensions`. Esto prueba enumeración con la instalación actual, no descubrimiento del perfil local. |
-| `tools.openchamber({action:"models.list"})` en Code Mode | `ok: true`, `schemaVersion: 1`. El catálogo de esta sesión anuncia `session.create`, `session.send`, `session.status` y `session.moveToWorktree`. Solo se ejecutó la consulta de modelos; también se verificó que `session.status` sin `sessionId` devuelve error de uso. No se comprobó creación, movimiento ni herencia. |
+| `uname -sm`, `command -v opencode openchamber` | Linux x86_64; CLIs at `~/.opencode/bin/opencode` and `~/.bun/bin/openchamber`. |
+| `opencode --version`, `opencode api get /api/info` | CLI and queried server: **2.4.2**. |
+| `openchamber --version`, `openchamber status` | CLI **2.8.1** and an active local daemon; the status does not report the version of the daemon process. |
+| `opencode debug paths`, `opencode debug config` | User configuration in `~/.config/opencode`; sources listed: its `opencode.jsonc`, its directory, `~/.config/openchamber/run/instances/<pid>/opencode.managed.json` and `~/.opencode`. There are existing plugins and MCP servers, and a managed layer that registers the OpenChamber control. That list has no local project document. Paths and structure were inspected without keeping sensitive values. |
+| `opencode debug agents` | Seven built-in IDs in this checkout: `build`, `compaction`, `explore`, `general`, `plan`, `summary` and `title`. There were no agent files in the global directories inspected. Check for collisions again in the pilot before activating the profile. |
+| `opencode api get /openapi.json` | V2 read operations for agents, skills, configuration sources and session instruction entries (the latter experimental). |
+| `opencode api get /api/skill` in the current environment | `data` contains 11 entries, including `verification-planning` and `openchamber-extensions`. This proves enumeration with the current installation, not discovery of the local profile. |
+| `tools.openchamber({action:"models.list"})` in Code Mode | `ok: true`, `schemaVersion: 1`. This session's catalog advertises `session.create`, `session.send`, `session.status` and `session.moveToWorktree`. Only the model query was run; it was also verified that `session.status` without a `sessionId` returns a usage error. Creation, moving and inheritance were not tested. |
 
-## Matriz de configuración
+## Configuration matrix
 
-| Área | V1, referencia de migración | V2, objetivo 2.4.2 | Nivel de comprobación |
+| Area | V1, migration reference | V2, 2.4.2 target | Level of verification |
 |---|---|---|---|
-| Configuración | `opencode.json(c)`; claves históricas `agent`, `permission` y `tools`. | `opencode.json(c)` o `.opencode/opencode.json(c)`; `agents`, `permissions`, `instructions`. Fuentes combinadas. La guía describe fuentes globales, del proyecto y overrides; inspeccionar siempre la lista efectiva, incluidas capas gestionadas. | La sonda enumeró primero el JSON de raíz y luego el JSONC en `.opencode`. No verificó la elección efectiva de `default_agent` ante el conflicto. |
-| Agentes | Markdown con campos V1; se documenta traducción en V2, con limitaciones. | `.opencode/agents/<id>.md`, cuerpo como instrucciones del rol; `mode: primary` o `subagent`, frontmatter nativo. | Descubrimiento local de un agente `primary` confirmado. Invocación de hijos pendiente. |
-| Permisos | Objeto `permission` por herramienta; `bash`, `task`. | Array ordenado `permissions` con `action`, `resource`, `effect`; `shell`, `subagent`, `edit`, `read`, `skill`, `external_directory` y acciones de las herramientas expuestas. La última coincidencia gana; se agregan reglas del agente a las comunes. Cada hijo usa sus propias reglas. | El listado aislado mostró `shell: deny` común y `edit: deny` del agente. No se ejecutaron herramientas para ensayar denegación, precedencia de decisiones ni permisos del hijo. |
-| Constitución e instrucciones | `AGENTS.md` e `instructions` documentados. | `AGENTS.md` se complementa mediante `instructions`; preferir `instructions: ["CONSTITUTION.md"]` de forma directa. Las entradas pueden acumularse entre fuentes; inspeccionar reglas globales y locales. | Se leyó `instructions` en la fuente declarada. No se observó su entrega efectiva al modelo ni a hijos o sesiones nuevas. |
-| Skills | `SKILL.md` con `name` y `description`; mecanismo histórico compatible según guía. | `.opencode/skills/<id>/SKILL.md`; `skills` permite declarar directorios adicionales; acceso regulable con `skill`. | Enumeración gestionada confirmada para las skills existentes. `--standalone` devolvió `data: []` para una skill sintética, con y sin Git, ubicación explícita y directorio en `skills`. La consulta gestionada dirigida al fixture tampoco listó el marcador. Un servidor privado `serve` no produjo una consulta satisfactoria (`api --server` salió 1); ese intento no diagnostica el descubrimiento. |
-| OpenChamber | No comprobado ni objetivo del piloto. | Integración opcional. Seleccionar el control nativo solo para sesiones visibles y worktrees cuando exista y se autorice; delegación interna por OpenCode. | Herramienta activa en esta sesión; acciones mutantes y visibilidad de hijos sin probar (Fase 5). |
+| Configuration | `opencode.json(c)`; historical keys `agent`, `permission` and `tools`. | `opencode.json(c)` or `.opencode/opencode.json(c)`; `agents`, `permissions`, `instructions`. Sources are combined. The guide describes global and project sources and overrides; always inspect the effective list, including managed layers. | The probe listed the root JSON first and then the JSONC in `.opencode`. It did not verify which `default_agent` wins in a conflict. |
+| Agents | Markdown with V1 fields; a translation to V2 is documented, with limitations. | `.opencode/agents/<id>.md`, with the body as the role's instructions; `mode: primary` or `subagent`, native frontmatter. | Local discovery of a `primary` agent confirmed. Invoking children pending. |
+| Permissions | `permission` object per tool; `bash`, `task`. | Ordered `permissions` array with `action`, `resource`, `effect`; `shell`, `subagent`, `edit`, `read`, `skill`, `external_directory` and the actions of the exposed tools. The last match wins; the agent's rules are added to the common ones. Each child uses its own rules. | The isolated listing showed a common `shell: deny` and the agent's `edit: deny`. No tools were run to test denial, decision precedence or the child's permissions. |
+| Constitution and instructions | `AGENTS.md` and `instructions` documented. | `AGENTS.md` is complemented by `instructions`; prefer `instructions: ["CONSTITUTION.md"]` directly. Entries may accumulate across sources; inspect global and local rules. | `instructions` was read in the declared source. Its effective delivery to the model, children or new sessions was not observed. |
+| Skills | `SKILL.md` with `name` and `description`; historical mechanism compatible according to the guide. | `.opencode/skills/<id>/SKILL.md`; `skills` can declare additional directories; access is controlled with `skill`. | Managed enumeration confirmed for the existing skills. `--standalone` returned `data: []` for a synthetic skill, with and without Git, an explicit location and a directory in `skills`. The managed query targeted at the fixture did not list the marker either. A private `serve` server did not produce a successful query (`api --server` exited 1); that attempt does not diagnose discovery. |
+| OpenChamber | Not checked and not a pilot target. | Optional integration. Use the native control only for visible sessions and worktrees when it exists and is authorized; internal delegation through OpenCode. | Tool active in this session; mutating actions and child visibility untested (Phase 5). |
 
-V1 se conserva como referencia, sin compromiso de soporte. No mezclar permisos V1 y V2 en el mismo agente. Un listado de configuración, habilidades o agentes no sustituye una prueba de ejecución.
+V1 is kept as a reference, without a support commitment. Do not mix V1 and V2 permissions in the same agent. A listing of configuration, skills or agents is no substitute for an execution test.
 
-## Ensayo reproducible de descubrimiento
+## Reproducible discovery trial
 
-Usar un directorio temporal nuevo bajo `/tmp/opencode`, un `HOME` temporal y `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME` temporales. Heredar solo el `PATH` necesario para la CLI, sin `OPENCODE_CONFIG` ni credenciales. En las sondas se usó `tempfile.TemporaryDirectory` de Python, con limpieza al cerrar; no se lanzó un modelo.
+Use a new temporary directory under `/tmp/opencode`, a temporary `HOME` and temporary `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `XDG_STATE_HOME`. Inherit only the `PATH` needed for the CLI, without `OPENCODE_CONFIG` or credentials. The probes used Python's `tempfile.TemporaryDirectory`, cleaned up on close; no model was launched.
 
-Desde ese directorio, preparar los siguientes archivos sintéticos:
+From that directory, prepare the following synthetic files:
 
-- `opencode.json`: `{"default_agent":"build","instructions":["P0-RULES.md"]}`; `P0-RULES.md` con un marcador de texto.
+- `opencode.json`: `{"default_agent":"build","instructions":["P0-RULES.md"]}`; `P0-RULES.md` with a text marker.
 - `.opencode/opencode.jsonc`: `{"default_agent":"dta-p0-probe","permissions":[{"action":"shell","resource":"*","effect":"deny"}]}`.
-- `.opencode/agents/dta-p0-probe.md`: cuerpo con un marcador y frontmatter `description`, `mode: primary` y `permissions` con una regla `action: edit`, `resource: '*'`, `effect: deny`.
-- `.opencode/skills/dta-p0-probe/SKILL.md`: cuerpo con un marcador y frontmatter `name: dta-p0-probe` y `description`.
+- `.opencode/agents/dta-p0-probe.md`: body with a marker and frontmatter `description`, `mode: primary` and `permissions` with a rule `action: edit`, `resource: '*'`, `effect: deny`.
+- `.opencode/skills/dta-p0-probe/SKILL.md`: body with a marker and frontmatter `name: dta-p0-probe` and `description`.
 
-| Comando ejecutado | Resultado |
+| Command run | Result |
 |---|---|
-| `opencode debug config --standalone` | Salida 0; devuelve los dos documentos y su contenido declarado, en el orden descrito. |
-| `opencode debug agents --standalone` | Salida 0; encuentra `dta-p0-probe` en modo `primary` y muestra ambas reglas `deny`. |
-| `opencode api --standalone get /api/config` | Salida 0; devuelve una lista de fuentes, no un objeto de configuración final. El primer verificador que esperaba un objeto falló. |
-| `opencode api --standalone get /api/skill` | Salida 0; marcador ausente de `data`. La comprobación que exigía el marcador falló. `location[directory]` explícito se confirmó en la respuesta, pero no cambió el resultado. |
+| `opencode debug config --standalone` | Exit 0; returns both documents and their declared content, in the order described. |
+| `opencode debug agents --standalone` | Exit 0; finds `dta-p0-probe` in `primary` mode and shows both `deny` rules. |
+| `opencode api --standalone get /api/config` | Exit 0; returns a list of sources, not a final configuration object. The first verifier, which expected an object, failed. |
+| `opencode api --standalone get /api/skill` | Exit 0; marker absent from `data`. The check that required the marker failed. An explicit `location[directory]` was confirmed in the response, but did not change the result. |
 
-Para repetir una consulta por directorio contra una instancia concreta, comprobar primero su `/openapi.json`. En 2.4.2, `GET /api/skill` y `GET /api/agent` admiten `location[directory]` y devuelven `{ location, data }`. Filtrar la respuesta antes de registrar: el catálogo incluye contenido de skills y los agentes pueden incluir instrucciones.
+To repeat a per-directory query against a specific instance, check its `/openapi.json` first. In 2.4.2, `GET /api/skill` and `GET /api/agent` accept `location[directory]` and return `{ location, data }`. Filter the response before recording it: the catalog includes skill content and agents may include instructions.
 
-## Actualización de Fase 1
+## Phase 1 update
 
-2026-11-29: el servidor privado requiere autenticación incluso en loopback. Con credenciales efímeras y después de inicializar sesiones, `GET /api/skill` sí enumeró la skill sintética en `.opencode/skills/`. No se ha aislado la causa exacta del listado vacío en Fase 0 ni se ha ensayado la activación de skills como herramienta. Véase [piloto local](local-pilot.md).
+2026-11-29: the private server requires authentication even on loopback. With ephemeral credentials and after initializing sessions, `GET /api/skill` did list the synthetic skill in `.opencode/skills/`. The exact cause of the empty listing in Phase 0 has not been isolated, and activating skills as a tool has not been tested. See the [local pilot](local-pilot.md).
 
-## Fuentes oficiales
+## Official sources
 
-- OpenCode: [índice V2](https://opencode.ai/docs/), [configuración](https://opencode.ai/docs/config/), [agentes](https://opencode.ai/docs/agents/), [permisos](https://opencode.ai/docs/permissions/), [instrucciones](https://opencode.ai/docs/instructions/), [skills](https://opencode.ai/docs/skills/), [migración V1 → V2](https://opencode.ai/docs/migrate-v1/), [configuración V1](https://opencode.ai/v1/docs/config/).
-- OpenChamber: [Agent Control Tool](https://docs.openchamber.dev/agent-control-tool/), [Worktree Sessions](https://docs.openchamber.dev/worktrees/), [contrato del control](https://github.com/openchamber/openchamber/blob/main/packages/web/server/lib/openchamber-control/DOCUMENTATION.md). Contrastar operaciones y parámetros con el catálogo local, no con ejemplos de `main`.
+- OpenCode: [V2 index](https://opencode.ai/docs/), [configuration](https://opencode.ai/docs/config/), [agents](https://opencode.ai/docs/agents/), [permissions](https://opencode.ai/docs/permissions/), [instructions](https://opencode.ai/docs/instructions/), [skills](https://opencode.ai/docs/skills/), [V1 → V2 migration](https://opencode.ai/docs/migrate-v1/), [V1 configuration](https://opencode.ai/v1/docs/config/).
+- OpenChamber: [Agent Control Tool](https://docs.openchamber.dev/agent-control-tool/), [Worktree Sessions](https://docs.openchamber.dev/worktrees/), [control contract](https://github.com/openchamber/openchamber/blob/main/packages/web/server/lib/openchamber-control/DOCUMENTATION.md). Check operations and parameters against the local catalog, not against examples from `main`.

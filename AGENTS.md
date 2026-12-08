@@ -1,9 +1,10 @@
-# Instrucciones para agentes que trabajan en este repositorio
+# Instructions for agents working in this repository
 
-Este repositorio contiene el perfil desatranquIA, no un proyecto que lo use. Aplica [CONSTITUTION.md](CONSTITUTION.md) también a tu propio trabajo y conserva sus IDs al razonar, revisar o registrar una desviación.
+This repository contains the desatranquIA profile, not a project that uses it. Apply [CONSTITUTION.md](CONSTITUTION.md) to your own work as well, and keep its IDs when reasoning, reviewing or recording a deviation.
 
-- **Fuente canónica:** el perfil vive en `profiles/local-v2/` (agentes, skills, `opencode.jsonc`). No crees un `.opencode/` en la raíz: se activaría en este checkout. Las especificaciones están en [AGENT-DESIGN.md](AGENT-DESIGN.md) y [WORKFLOWS.md](WORKFLOWS.md).
-- **Cambios en roles o skills:** actualiza la especificación y el perfil a la vez, y ejecuta las regresiones deterministas de [evaluations/phase6/README.md](evaluations/phase6/README.md). Los ensayos con modelo real se ejecutan solo con aprobación, porque consumen cuota del proveedor.
-- **Pruebas:** usa solo fixtures sintéticos y directorios temporales; nunca repositorios, credenciales ni datos reales (`CTRL-08`).
-- **Límites:** no añadas dependencias, no modifiques configuración global y no hagas commits sin aprobación. Nunca hagas push (`CTRL-01`, `CTRL-02`).
-- **Roadmap:** el trabajo pendiente está en [ROADMAP.md](ROADMAP.md).
+- **Canonical source:** the profile lives in `profiles/local-v2/` (agents, skills, `opencode.jsonc`). Do not create an `.opencode/` directory at the root: it would activate in this checkout. The specifications are in [AGENT-DESIGN.md](AGENT-DESIGN.md) and [WORKFLOWS.md](WORKFLOWS.md).
+- **Changes to roles or skills:** update the specification and the profile together, and run the deterministic regressions in [evaluations/phase6/README.md](evaluations/phase6/README.md). Trials with a real model run only with approval, because they consume provider quota.
+- **Tests:** use only synthetic fixtures and temporary directories; never real repositories, credentials or data (`CTRL-08`).
+- **Limits:** do not add dependencies, do not modify global configuration and do not commit without approval. Never push (`CTRL-01`, `CTRL-02`).
+- **Documentation:** English is the primary language. Each public document has a Spanish copy (`*.es.md`); update both together.
+- **Roadmap:** pending work is in [ROADMAP.md](ROADMAP.md).
