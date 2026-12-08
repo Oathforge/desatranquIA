@@ -5,6 +5,7 @@
 - `install.sh` descargable: asistente interactivo y modo no interactivo con `--target` explícito. Descarga la versión fijada, `--version`, el canal `--channel main` (un único commit), `--commit` o un `--package` local. Verifica la suma SHA-256 y el manifiesto antes de ejecutar el paquete, delega en `scripts/install-local.py`, no usa `sudo` y termina con recomendaciones opcionales que no instala.
 - `scripts/build-package.py` genera el paquete reproducible de la release (solo archivos de instalación, `VERSION` y `MANIFEST.sha256`), su suma e `install.sh`.
 - `install-local.py --source` registra en el inventario la versión o el commit instalado.
+- Publicación automática: al llegar a `main`, el workflow `release.yml` crea la release de la versión fijada si aún no existe, con el paquete, su suma e `install.sh`.
 - La instalación global de usuario queda fuera de alcance.
 
 ## 0.1.0-rc.1 — 2026-11-29 (candidato local)

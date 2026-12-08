@@ -196,6 +196,7 @@ class InstallTest(ProjectTestCase):
         self.assertEqual([git(*args) for args in commands], before)
         self.assertEqual((self.target / ".git/index").read_bytes(), index)
 
+    @unittest.skipUnless(shutil.which("opencode"), "OpenCode no disponible")
     def test_runtime_discovers_installed_profile_and_rollback_removes_it(self):
         sandbox = self.target.parent / "runtime"
         sandbox.mkdir()
@@ -287,6 +288,12 @@ class DistributableInstallerTest(ProjectTestCase):
         self.assertEqual(again.read_bytes(), self.package.read_bytes())
         self.assertEqual((self.work / "dist/install.sh").read_bytes(), INSTALL_SH.read_bytes())
 
+    def test_published_instructions_name_the_pinned_release(self):
+        url = f"releases/download/{pinned_version()}/install.sh"
+        self.assertIn(url, (ROOT / "README.md").read_text())
+        self.assertIn(url, INSTALL_SH.read_text())
+        self.assertIn(f"## {pinned_version()[1:]} ", (ROOT / "CHANGELOG.md").read_text())
+
     def test_build_refuses_a_version_other_than_the_pinned_one(self):
         result = subprocess.run([sys.executable, "-B", str(BUILD), "--version", "v9.9.9",
                                  "--output", str(self.work / "other")], capture_output=True, text=True)
@@ -304,7 +311,7 @@ class DistributableInstallerTest(ProjectTestCase):
         output = self.run_sh("--target", str(self.target), "--yes")
         self.assertTrue(all(link in output for link in RECOMMENDATIONS))
         self.assertIn("ninguna", output)
-        self.assertEqual(self.installed_source(), f"desatranquIA {pinned_version()}")
+        self.assertRegex(self.installed_source(), rf"^desatranquIA {re.escape(pinned_version())}(@[0-9a-f]{{40}})?$")
         installed = self.snapshot()
         self.assertIn("intacto", self.run_sh("--target", str(self.target), "--yes"))
         self.assertEqual(self.snapshot(), installed)
@@ -342,7 +349,7 @@ class DistributableInstallerTest(ProjectTestCase):
 
     def test_local_package_installs_and_records_its_origin(self):
         self.run_sh("--package", str(self.package), "--target", str(self.target), "--agents", "opencode", "--yes")
-        self.assertEqual(self.installed_source(), f"desatranquIA {pinned_version()}")
+        self.assertRegex(self.installed_source(), rf"^desatranquIA {re.escape(pinned_version())}(@[0-9a-f]{{40}})?$")
         self.run_sh("uninstall", "--package", str(self.package), "--target", str(self.target), "--yes")
         self.assertEqual(self.snapshot(), self.baseline)
 

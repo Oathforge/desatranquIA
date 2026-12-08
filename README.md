@@ -180,7 +180,7 @@ flowchart LR
 `install.sh` descarga el paquete de una versión etiquetada y comprueba su suma SHA-256 y su manifiesto de integridad antes de ejecutar nada. Después delega en `scripts/install-local.py`. Instala en el proyecto que indiques (ámbito local), nunca usa `sudo` y no toca la configuración global. Descárgalo, revísalo y ejecútalo por separado:
 
 ```bash
-curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/latest/download/install.sh
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.2/install.sh
 less install.sh
 sh install.sh                     # asistente: proyecto, agentes, previsualización y confirmación
 ```
@@ -202,13 +202,21 @@ La instalación global de usuario queda fuera de esta versión: el perfil depend
 
 ### Publicar una versión
 
-Fija la etiqueta en `DESATRANQUIA_VERSION` de `install.sh` y genera los assets desde un árbol limpio:
+La publicación es automática. Cuando un commit llega a `main`, el workflow [`release.yml`](.github/workflows/release.yml) lee `DESATRANQUIA_VERSION` de `install.sh`. Si esa versión ya tiene release, no hace nada: nunca sobrescribe una publicación. Si no la tiene, pasa los tests del instalador, genera el paquete del commit exacto y crea la release y su etiqueta. Las notas salen de la sección correspondiente del CHANGELOG, y las versiones con sufijo (`-rc.N`) se marcan como prerelease.
+
+Para publicar una versión nueva, en el mismo PR:
+
+1. Sube `DESATRANQUIA_VERSION` en `install.sh`.
+2. Actualiza la versión en la URL de descarga de este README y en la cabecera de `install.sh`.
+3. Añade su sección `## X.Y.Z…` al CHANGELOG.
+
+Para generar el paquete en local, desde un árbol limpio:
 
 ```bash
 python3 -B scripts/build-package.py --version v0.1.0-rc.2 --output dist/
 ```
 
-Se obtienen `desatranquia-<versión>.tar.gz` (reproducible, con solo los archivos de instalación, `VERSION` y `MANIFEST.sha256`), su `.sha256` e `install.sh`. Súbelos como assets de la release con esa etiqueta.
+Se obtienen `desatranquia-<versión>.tar.gz` (reproducible, con solo los archivos de instalación, `VERSION` y `MANIFEST.sha256`), su `.sha256` e `install.sh`.
 
 ## Instalar y retirar en un fixture local
 

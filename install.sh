@@ -2,7 +2,7 @@
 # desatranquIA: downloadable installer for the local (per-project) profile.
 #
 # Recommended use: download, read, then run.
-#   curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/latest/download/install.sh
+#   curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.2/install.sh
 #   less install.sh
 #   sh install.sh
 #
