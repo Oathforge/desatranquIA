@@ -218,7 +218,8 @@ def read_state(target):
     paths = [Path(path) for path in record["files"]]
     directories = record["created_directories"]
     agents = record.get("agents", list(DEFAULT_AGENTS))
-    if not isinstance(agents, list) or not agents or any(agent not in AGENT_CHOICES for agent in agents):
+    if (not isinstance(agents, list) or not agents or any(agent not in AGENT_CHOICES for agent in agents)
+            or not isinstance(record.get("source", ""), str)):
         raise InstallError("Inventario de estado inválido.")
     required = required_paths(agents)
     roots = {ROOT_DIRECTORY[agent] for agent in agents}
@@ -274,6 +275,8 @@ def rollback(target, dry_run, yes):
         print("No hay instalación registrada.")
         return 0
     record = read_state(target)
+    if record.get("source"):
+        print(f"Origen instalado: {record['source']}")
     recorded = [Path(path) for path in record["files"]]
     paths = [*(path for path in CONFIGS if path in recorded), *(path for path in recorded if path not in CONFIGS)]
     for path in paths:
@@ -319,7 +322,7 @@ def write_state(state, record):
     pending.replace(state / "manifest.json")
 
 
-def install(target, dry_run, yes, agents=DEFAULT_AGENTS):
+def install(target, dry_run, yes, agents=DEFAULT_AGENTS, source=None):
     files = source_files(agents)
     hashes = {str(path): digest(data) for path, data in files.items()}
     state = target / STATE
@@ -332,13 +335,16 @@ def install(target, dry_run, yes, agents=DEFAULT_AGENTS):
         if (not record.get("complete") or hashes != record["files"]
                 or any(inspect(target, path, hashes[str(path)]) != "intact" for path in files)):
             raise InstallError("Instalación parcial, modificada o de otra versión; revisa rollback --dry-run.")
-        print("El perfil ya está instalado e intacto.")
+        print("El perfil ya está instalado e intacto"
+              + (f" (origen: {record['source']})." if record.get("source") else "."))
         return 0
 
     blocked = collisions(target, files)
     if blocked:
         raise InstallError("Colisiones (ningún archivo sobrescrito): " + ", ".join(map(str, blocked)))
     directories = [path for path in parents(files) if kind(target / path) is None]
+    print(f"Origen: {source or 'copia local sin versión registrada'}")
+    print(f"Destino: {target}")
     print("Agentes: " + ", ".join(LABELS[agent] for agent in agents))
     for path in files:
         print(f"Instalar: {path}")
@@ -348,6 +354,8 @@ def install(target, dry_run, yes, agents=DEFAULT_AGENTS):
 
     record = {"version": 1, "complete": False, "agents": list(agents), "files": hashes,
               "created_directories": {}}
+    if source:
+        record["source"] = source
     with tempfile.TemporaryDirectory(prefix=f"{STATE}-", dir=target) as staging:
         staged = Path(staging)
         for path, content in files.items():
@@ -392,6 +400,7 @@ def main():
     parser.add_argument("--agents", help="agentes de código, separados por comas: "
                         + ", ".join(AGENT_CHOICES) + " o all (por defecto: menú interactivo en una terminal; "
                         "opencode si no hay terminal)")
+    parser.add_argument("--source", help="origen exacto que se registra en el inventario (versión o commit)")
     confirmation = parser.add_mutually_exclusive_group()
     confirmation.add_argument("--dry-run", action="store_true", help="previsualizar sin escribir")
     confirmation.add_argument("--yes", action="store_true", help="confirmar la operación local")
@@ -412,7 +421,7 @@ def main():
                     agents = prompt_agents()
                 else:
                     agents = DEFAULT_AGENTS
-                result = install(target, args.dry_run, args.yes, agents)
+                result = install(target, args.dry_run, args.yes, agents, args.source)
             if result == 2:
                 print("Operación sin aplicar; confirma explícitamente con --yes.", file=sys.stderr)
             return result

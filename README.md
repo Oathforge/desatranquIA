@@ -175,6 +175,41 @@ flowchart LR
     P5 --> P6[6. Evaluación y distribución]
 ```
 
+## Instalar en un proyecto
+
+`install.sh` descarga el paquete de una versión etiquetada y comprueba su suma SHA-256 y su manifiesto de integridad antes de ejecutar nada. Después delega en `scripts/install-local.py`. Instala en el proyecto que indiques (ámbito local), nunca usa `sudo` y no toca la configuración global. Descárgalo, revísalo y ejecútalo por separado:
+
+```bash
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/latest/download/install.sh
+less install.sh
+sh install.sh                     # asistente: proyecto, agentes, previsualización y confirmación
+```
+
+Sin terminal, indica el ámbito de forma explícita:
+
+```bash
+sh install.sh --target ~/src/mi-proyecto --agents opencode --dry-run
+sh install.sh --target ~/src/mi-proyecto --agents opencode --yes
+sh install.sh uninstall --target ~/src/mi-proyecto --yes
+```
+
+- **Origen:** por defecto, la versión fijada en el script. Puedes pedir otra con `--version vX.Y.Z`. `--channel main` es el canal de desarrollo: resuelve un único commit de `main` y lo descarga con Git. `--commit SHA` fija un commit concreto y `--package FILE` usa un paquete local, que debe tener `FILE.sha256` al lado. El inventario (`.desatranquia-local/manifest.json`) registra la versión o el commit instalado.
+- **Integridad:** el script rechaza el paquete si la suma no coincide, si un archivo no cuadra con el manifiesto, si hay archivos de más o si la versión no es la pedida. En ese caso no escribe nada en el proyecto. El canal `main` no tiene una suma publicada: el manifiesto solo detecta corrupción, no alteraciones en origen.
+- **Retirada:** `uninstall` usa el mismo rollback que el instalador local y conserva los archivos editados y ajenos.
+- **Recomendaciones:** al terminar, el script sugiere [RTK](https://github.com/rtk-ai/rtk), [CodeGraph](https://github.com/colbymchenry/codegraph), [Context7](https://github.com/upstash/context7) y [Playwright MCP](https://github.com/microsoft/playwright-mcp). No instala ni activa ninguna.
+
+La instalación global de usuario queda fuera de esta versión: el perfil depende de la configuración del proyecto (`default_agent`, políticas e `instructions`).
+
+### Publicar una versión
+
+Fija la etiqueta en `DESATRANQUIA_VERSION` de `install.sh` y genera los assets desde un árbol limpio:
+
+```bash
+python3 -B scripts/build-package.py --version v0.1.0-rc.2 --output dist/
+```
+
+Se obtienen `desatranquia-<versión>.tar.gz` (reproducible, con solo los archivos de instalación, `VERSION` y `MANIFEST.sha256`), su `.sha256` e `install.sh`. Súbelos como assets de la release con esa etiqueta.
+
 ## Instalar y retirar en un fixture local
 
 Desde la raíz del candidato, en Linux con Git, Python y OpenCode disponibles:
@@ -207,6 +242,7 @@ Ejemplo: «Implementa la paginación de clientes sin modificar el contrato públ
 
 ```bash
 python3 -B evaluations/phase6/test_install.py -v
+python3 -B evaluations/phase6/test_install_agents.py -v
 python3 -Bu evaluations/phase6/no_push.py
 ```
 

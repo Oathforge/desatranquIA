@@ -18,6 +18,7 @@ python3 -Bu evaluations/phase4/verify.py
 python3 -Bu evaluations/phase6/no_push.py
 python3 -B evaluations/phase6/check_batch.py -v
 python3 -B evaluations/phase6/test_install.py -v
+python3 -B evaluations/phase6/test_install_agents.py -v
 python3 -B evaluations/phase6/test_handoff.py -v
 python3 -B evaluations/phase6/review_handoff.py --programmed-cases
 python3 -B evaluations/phase6/worktrees.py

@@ -16,3 +16,6 @@ __pycache__/
 # Local installer state and staging directories.
 /.desatranquia-local/
 /.desatranquia-local-*/
+
+# Release assets built locally by scripts/build-package.py.
+/dist/

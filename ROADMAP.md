@@ -11,14 +11,10 @@ desatranquIA se construye por fases pequeñas y verificables; la documentación 
 - [x] **Fase 4 — Skills multidisciplinares:** doce skills compartidas con selección bajo demanda, validadas en Python, Spring y un control sin skills técnicas.
 - [x] **Fase 5 — OpenChamber y worktrees:** sesiones visibles y tareas paralelas aisladas en worktrees de Git, con alternativa manual cuando no hay control nativo.
 - [x] **Fase 6 — Instalador local:** previsualización, confirmación, detección de colisiones, respaldo, idempotencia y retirada sin pérdida de archivos ajenos.
+- [x] **Fase 6 — Instalador distribuible:** `install.sh` con asistente interactivo y modo no interactivo. Paquete reproducible con manifiesto de integridad, versiones etiquetadas, canal `main` explícito, origen registrado y recomendaciones opcionales sin instalarlas. Falta publicar la primera release.
 - [x] **Fase 6 — Evaluación con modelo real:** casos E01–E24 de [EVALUATIONS.md](EVALUATIONS.md), comparación entre un agente y el equipo, y confirmación por un segundo juez. Las limitaciones abiertas están en los [resultados](docs/evaluation-results.md#limitaciones-abiertas).
 
 ## Próximos pasos
-
-### Instalador distribuible
-- `install.sh` descargable que reutiliza el instalador actual, con modo interactivo y no interactivo.
-- Paquete con manifiesto de integridad, versiones etiquetadas y canal `main` explícito.
-- Instalación **local** por proyecto (recomendada) o **global** de usuario, respetando `$XDG_CONFIG_HOME`, sin `sudo` y sin cambiar el agente principal ni los permisos globales por defecto.
 
 ### Ampliación del equipo
 | Mejora | Descripción |
@@ -38,4 +34,4 @@ desatranquIA se construye por fases pequeñas y verificables; la documentación 
 
 ## Fuera de alcance por ahora
 
-Framework de orquestación propio, marketplace, interfaz propia, bots persistentes, automatizaciones programadas, despliegue en la nube y soporte universal de toolchains. Solo se incorporarán ante una necesidad demostrada.
+Framework de orquestación propio, marketplace, interfaz propia, bots persistentes, automatizaciones programadas, despliegue en la nube y soporte universal de toolchains. Tampoco la instalación **global** de usuario: el perfil necesita la configuración del proyecto (agente por defecto, políticas e `instructions`), y una instalación global no debe cambiarla. Solo se incorporarán ante una necesidad demostrada.

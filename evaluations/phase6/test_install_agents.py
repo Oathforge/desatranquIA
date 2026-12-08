@@ -1,12 +1,17 @@
 """E23b: the installer selects OpenCode, Claude Code or both and removes only what it installed."""
 
 import json
+import os
 from pathlib import Path
+import pty
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+
+import test_install as base
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,6 +103,73 @@ class AgentSelectionTest(unittest.TestCase):
         self.assertEqual(settings["agent"], "desatranquia-tech-lead")
         for rule in ("Bash(git push *)", "Bash(rm *)", "Read(**/*.env)", "Edit(CONSTITUTION.md)"):
             self.assertIn(rule, settings["permissions"]["deny"])
+
+
+class InstallScriptAgentsTest(unittest.TestCase):
+    """E23d: install.sh passes the agent selection through, without a terminal and in its wizard."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(prefix="desatranquia-wizard-")
+        self.addCleanup(folder.cleanup)
+        self.work = Path(folder.name)
+        self.target = self.work / "project"
+        self.target.mkdir()
+        (self.target / "notes.txt").write_text("existing work")
+        self.package = base.build_package(self.work / "dist")
+        self.env = {"PATH": os.environ["PATH"], "HOME": str(self.work), "TMPDIR": str(self.work)}
+
+    def installed_agents(self):
+        return json.loads((self.target / STATE / "manifest.json").read_text())["agents"]
+
+    def wizard(self, *answers, args=()):
+        """Run install.sh on a real pseudo-terminal, typing each answer when its prompt appears."""
+        command = ["sh", str(base.INSTALL_SH), "--package", str(self.package), *args]
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(self.target)
+            os.execvpe(command[0], command, self.env)
+        output, pending, deadline = b"", list(answers), time.monotonic() + 60
+        while time.monotonic() < deadline:
+            try:
+                chunk = os.read(fd, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            output += chunk
+            if pending and output.rstrip().endswith((b":", b"]:")):
+                os.write(fd, pending.pop(0).encode() + b"\n")
+        os.close(fd)
+        _, status = os.waitpid(pid, 0)
+        return os.waitstatus_to_exitcode(status), output.decode(errors="replace")
+
+    def test_non_interactive_selection_is_passed_through(self):
+        subprocess.run(["sh", str(base.INSTALL_SH), "--package", str(self.package), "--target", str(self.target),
+                        "--agents", "claude-code", "--yes"], env=self.env, check=True, capture_output=True,
+                       stdin=subprocess.DEVNULL)
+        self.assertEqual(self.installed_agents(), ["claude-code"])
+        self.assertFalse((self.target / ".opencode").exists())
+        result = subprocess.run(["sh", str(base.INSTALL_SH), "uninstall", "--package", str(self.package),
+                                 "--target", str(self.target), "--agents", "all", "--yes"],
+                                env=self.env, capture_output=True, stdin=subprocess.DEVNULL)
+        self.assertEqual(result.returncode, 1)
+
+    def test_wizard_previews_selects_both_agents_and_confirms(self):
+        code, output = self.wizard("", "1,2", "s")
+        self.assertEqual(code, 0, output)
+        self.assertIn("Agentes: OpenCode, Claude Code", output)
+        self.assertLess(output.index("Instalar: CONSTITUTION.md"), output.index("Aplicar"))
+        self.assertEqual(self.installed_agents(), ["opencode", "claude-code"])
+        self.assertIn("rtk-ai/rtk", output)
+        code, output = self.wizard("", "s", args=("uninstall",))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(sorted(path.name for path in self.target.iterdir()), ["notes.txt"])
+
+    def test_wizard_without_confirmation_writes_nothing(self):
+        code, output = self.wizard("", "", "n")
+        self.assertEqual(code, 2, output)
+        self.assertIn("Agentes: OpenCode", output)
+        self.assertEqual(sorted(path.name for path in self.target.iterdir()), ["notes.txt"])
 
 
 if __name__ == "__main__":
