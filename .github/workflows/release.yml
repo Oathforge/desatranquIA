@@ -1,0 +1,67 @@
+# Publish the release pinned in install.sh (DESATRANQUIA_VERSION) when it reaches main.
+# A version that already has a release is skipped, never overwritten: bump it to publish.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the pushed commit
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Read the pinned version
+        id: version
+        run: |
+          version=$(sed -n 's/^DESATRANQUIA_VERSION="\(.*\)"$/\1/p' install.sh)
+          printf '%s\n' "$version" | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?'
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "::notice::$version is already published; nothing to do."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test the installer
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          mkdir -p /tmp/opencode
+          python3 -B evaluations/phase6/test_install.py -v
+          python3 -B evaluations/phase6/test_install_agents.py -v
+
+      - name: Build the package
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 -B scripts/build-package.py --version "$VERSION" --commit "$GITHUB_SHA" --output dist
+
+      - name: Publish the release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v heading="## ${VERSION#v} " 'index($0, heading) == 1 {found = 1; next} found && /^## / {exit} found' \
+            CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for ${VERSION#v}"; exit 1; }
+          case $VERSION in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "desatranquIA $VERSION" \
+            --notes-file notes.md $prerelease
