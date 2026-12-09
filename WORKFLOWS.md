@@ -111,7 +111,7 @@ finding:
   blocking: true
 ```
 
-The reviewer does not modify files. In a dispute, the Tech Lead asks for additional evidence; it never lowers a severity to close a task. The author fixes, the reviewer checks the fix and the affected gates are run again.
+Every reviewer and specialist opens its report with the same verdict block (`VERDICT: PASS|FAIL|INCONCLUSIVE` as the first line, then `SNAPSHOT`, `FINDINGS`, `MISSING EVIDENCE`), defined in [contracts](docs/contracts.md#verdict-block). The reviewer does not modify files. In a dispute, the Tech Lead asks for additional evidence; it never lowers a severity to close a task. The author fixes, the reviewer checks the fix and the affected gates are run again.
 
 ## Worktrees and integration
 
@@ -125,6 +125,8 @@ Final report:
 
 ```yaml
 status: PASS # PASS | FAIL | INCONCLUSIVE | BLOCKED
+decision_needed: # required when status is BLOCKED: question, options and consequence of each
+delegations: [] # (role, task, snapshot); no repeats on the same snapshot without a reason
 summary: result
 acceptance: [] # criterion, status and evidence
 changed_files: []

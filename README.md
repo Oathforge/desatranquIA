@@ -184,7 +184,7 @@ flowchart LR
 `install.sh` downloads the package of a tagged version and checks its SHA-256 checksum and its integrity manifest before running anything. It then delegates to `scripts/install-local.py`. It installs into the project you point it to (local scope), never uses `sudo` and does not touch global configuration. Download it, review it and run it as separate steps:
 
 ```bash
-curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.2/install.sh
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.3/install.sh
 less install.sh
 sh install.sh                     # wizard: project, agents, preview and confirmation
 ```
@@ -217,7 +217,7 @@ To publish a new version, in the same PR:
 To build the package locally, from a clean tree:
 
 ```bash
-python3 -B scripts/build-package.py --version v0.1.0-rc.2 --output dist/
+python3 -B scripts/build-package.py --version v0.1.0-rc.3 --output dist/
 ```
 
 This produces `desatranquia-<version>.tar.gz` (reproducible, with only the installation files, `VERSION` and `MANIFEST.sha256`), its `.sha256` and `install.sh`.

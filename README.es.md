@@ -184,7 +184,7 @@ flowchart LR
 `install.sh` descarga el paquete de una versión etiquetada y comprueba su suma SHA-256 y su manifiesto de integridad antes de ejecutar nada. Después delega en `scripts/install-local.py`. Instala en el proyecto que indiques (ámbito local), nunca usa `sudo` y no toca la configuración global. Descárgalo, revísalo y ejecútalo por separado:
 
 ```bash
-curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.2/install.sh
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.3/install.sh
 less install.sh
 sh install.sh                     # asistente: proyecto, agentes, previsualización y confirmación
 ```
@@ -217,7 +217,7 @@ Para publicar una versión nueva, en el mismo PR:
 Para generar el paquete en local, desde un árbol limpio:
 
 ```bash
-python3 -B scripts/build-package.py --version v0.1.0-rc.2 --output dist/
+python3 -B scripts/build-package.py --version v0.1.0-rc.3 --output dist/
 ```
 
 Se obtienen `desatranquia-<versión>.tar.gz` (reproducible, con solo los archivos de instalación, `VERSION` y `MANIFEST.sha256`), su `.sha256` e `install.sh`.

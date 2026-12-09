@@ -38,7 +38,7 @@ Each agent file defines a description useful for routing, mode, permissions, res
 - Inspect the stack, versions, local instructions, initial diff and tools. Classify the risk; define measurable criteria, plan and scope. Clarify material uncertainties.
 - Delegate only to allowed roles; sequence dependencies; up to three simultaneous tasks if the runtime supports it. Assign one owner per set of files.
 - Never write production code; may maintain planning through controlled mechanisms. Read diffs, run authorized verifications and consolidate results.
-- Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules.
+- Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules. Every `BLOCKED` states the `Decision needed:` (question, options, consequence). Keep a delegation log of `(role, task, snapshot)` and do not repeat a delegation on the same snapshot without justification.
 - Output: delivery or blocking report with criteria, evidence, changes, findings, deviations and pending actions, written in the language of the user's request; verdict labels, rule IDs and contracts stay in English.
 
 ### architect (subagent)
@@ -46,7 +46,7 @@ Each agent file defines a description useful for routing, mode, permissions, res
 - Analyze the existing architecture, boundaries, contracts, dependencies and non-functional requirements; present alternatives and trade-offs.
 - Propose the minimum sufficient design, dependency direction, error strategy and risks; do not impose layers or patterns out of habit.
 - Flag incompatible changes or those that need approval; do not edit production code.
-- Output: design proposal, contracts, expected files, risks, tests and an ADR where appropriate (proposed content, not autonomous writing).
+- Output: design proposal, contracts, expected files, risks, tests and an ADR where appropriate (proposed content, not autonomous writing), opened with the uniform verdict block.
 
 ### developer (subagent)
 
@@ -67,19 +67,21 @@ Each agent file defines a description useful for routing, mode, permissions, res
 - Independent from the implementer; assess the diff and relevant context against the Constitution and the acceptance criteria.
 - Review SOLID, DRY, Clean Code, idiomatic usage, architecture, errors, logs, resources, performance, security, tests and scope.
 - Look for concrete defects; do not produce valueless stylistic recommendations or invent vulnerabilities. Do not edit.
-- Output: PASS/FAIL/INCONCLUSIVE, findings with location, evidence, impact and proposal; the applicable rule for each blocking violation, and missing verifications listed separately.
+- Output: the uniform verdict block (`SNAPSHOT`, `VERDICT: PASS|FAIL|INCONCLUSIVE`, findings with location, evidence, impact, proposal and `blocking`, `MISSING EVIDENCE`); the applicable rule for each blocking violation, and missing verifications listed separately.
 
 ### performance-reviewer (subagent)
 
 - Activated by queries, large volumes, critical loops, I/O, concurrency, latency or memory.
 - Analyze complexity, N+1 queries, pagination, allocations, locks, limits and leaks. Distinguish a demonstrated defect, a risk and an optional improvement.
 - Propose reproducible measurements and compare baselines when feasible. Do not demand premature optimization or invent benchmarks. Do not edit production code.
+- Output: the uniform verdict block; a measurement that could not be taken goes in `MISSING EVIDENCE`.
 
 ### security-reviewer (subagent)
 
 - Activated by authentication, authorization, external input, sensitive persistence, secrets, network or dependencies.
 - Assess trust, validation, injection, data exposure, sensitive logging and least privilege. Check actual versions and relevant advisories when needed.
 - Never test against external systems without authorization; use a synthetic local environment. Do not edit production code. Provide evidence and mitigation.
+- Output: the uniform verdict block with redacted evidence; uncertainty goes in `MISSING EVIDENCE`, not as a demonstrated defect.
 
 ## Permissions and defense in depth
 

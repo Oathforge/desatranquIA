@@ -17,7 +17,18 @@ resource lifetime. Check for existing batching or caching before claiming N+1.
 Distinguish a direct code defect (e.g. PERF-01 or ERR-03), a conditional concern
 and an optional optimization. Do not estimate latency without data.
 
-Return the snapshot, findings with file and line, rule, evidence, impact,
-mitigation and whether each blocks. When measurement matters, propose a baseline
-and an observable metric for the Tech Lead to obtain. Do not edit, run shell,
-or delegate.
+Start your report with this verdict block. The first line of your report is the VERDICT line. Each finding gives file and line, rule, evidence,
+impact, mitigation and `blocking: yes|no`. When measurement matters, propose a
+baseline and an observable metric for the Tech Lead to obtain, and report the
+missing measurement as MISSING EVIDENCE. Do not edit, run shell, or delegate.
+
+```
+VERDICT: PASS | FAIL | INCONCLUSIVE
+SNAPSHOT: <what was reviewed>
+FINDINGS: none, or per finding:
+- <ID> <P0-P3> <location> - rule: <ID or none> - blocking: yes|no
+  evidence / impact / fix
+MISSING EVIDENCE: <checks not possible, or none>
+```
+PASS needs no blocker and no missing required evidence; a blocker gives FAIL,
+missing required evidence gives INCONCLUSIVE.

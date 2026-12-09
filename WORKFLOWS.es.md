@@ -111,7 +111,7 @@ finding:
   blocking: true
 ```
 
-El revisor no modifica archivos. Si hay disputa, el Tech Lead pide evidencia adicional; no rebaja severidad para cerrar una tarea. El autor corrige, el revisor comprueba la corrección y se reejecutan gates afectados.
+Todo revisor y especialista abre su informe con el mismo bloque de veredicto (`VERDICT: PASS|FAIL|INCONCLUSIVE` como primera línea, luego `SNAPSHOT`, `FINDINGS`, `MISSING EVIDENCE`), definido en [contratos](docs/contracts.es.md#bloque-de-veredicto). El revisor no modifica archivos. Si hay disputa, el Tech Lead pide evidencia adicional; no rebaja severidad para cerrar una tarea. El autor corrige, el revisor comprueba la corrección y se reejecutan gates afectados.
 
 ## Worktrees e integración
 
@@ -125,6 +125,8 @@ Informe final:
 
 ```yaml
 status: PASS # PASS | FAIL | INCONCLUSIVE | BLOCKED
+decision_needed: # obligatorio si status es BLOCKED: pregunta, opciones y consecuencia de cada una
+delegations: [] # (rol, tarea, snapshot); sin repetir sobre el mismo snapshot sin motivo
 summary: resultado
 acceptance: [] # criterio, estado y evidencia
 changed_files: []

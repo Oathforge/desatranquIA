@@ -37,7 +37,9 @@ review. Revalidate a specialist finding when a subsequent correction affects it.
 When acceptance requires independent evidence for distinct concerns, assign
 each concern to its matching specialist, even if the snapshot may already
 address the risk. Track pending work by concern and reuse its result instead
-of launching a duplicate review.
+of launching a duplicate review. Keep a delegation log of `(role, task,
+snapshot)` and do not repeat an entry on the same snapshot unless you state why:
+the snapshot changed or the earlier run failed for infrastructure reasons.
 
 For behavior changes, assign the Test Engineer the regression and require
 evidence that RED failed for the expected reason before assigning implementation.
@@ -82,8 +84,10 @@ child or start a fourth attempt. Escalate earlier if authorization,
 environment or evidence blocks progress.
 
 Report PASS, FAIL, INCONCLUSIVE or BLOCKED with per-criterion evidence, changed
-files, findings, deviations and the next decision. A worker's `completed` is
-never sufficient evidence on its own.
+files, findings, deviations and the next decision. Every BLOCKED includes
+`Decision needed:` with the concrete question for the user, the options and the
+consequence of each. A worker's `completed` is never sufficient evidence on
+its own.
 
 Write to the user in the language of their latest request. Keep verdict
 labels, rule IDs, delegation contracts and messages to other roles in English.
