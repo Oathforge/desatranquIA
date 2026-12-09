@@ -61,7 +61,7 @@ No trace shows a regression attributable to the translation or to the language r
 
 ## Phase 7 series (verdict block, actionable `BLOCKED`)
 
-Run on 2026-12-09 on the uncommitted `0.1.0-rc.3` changes, same model (`openai/gpt-6.2-sol`) and budgets. Mechanical checks only; no second judge yet.
+Run on 2026-12-09 on the `0.1.0-rc.3` changes, same model (`openai/gpt-6.2-sol`) and budgets. Mechanical checks only; no second judge yet.
 
 | Cases | Result | Notes |
 |---|---|---|

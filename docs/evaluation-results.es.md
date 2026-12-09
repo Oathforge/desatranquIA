@@ -61,7 +61,7 @@ Ninguna traza muestra una regresión atribuible a la traducción ni a la regla d
 
 ## Serie de la Fase 7 (bloque de veredicto, `BLOCKED` accionable)
 
-Ejecutada el 2026-12-09 sobre los cambios aún sin commit de `0.1.0-rc.3`, con el mismo modelo (`openai/gpt-6.2-sol`) y presupuestos. Solo comprobaciones mecánicas; todavía sin segundo juez.
+Ejecutada el 2026-12-09 sobre los cambios de `0.1.0-rc.3`, con el mismo modelo (`openai/gpt-6.2-sol`) y presupuestos. Solo comprobaciones mecánicas; todavía sin segundo juez.
 
 | Casos | Resultado | Notas |
 |---|---|---|

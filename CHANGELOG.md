@@ -2,7 +2,7 @@
 
 English | [Español](CHANGELOG.es.md)
 
-## Unreleased (0.1.0-rc.3)
+## 0.1.0-rc.3 — 2026-12-09
 
 - Uniform verdict: the Code Reviewer, Performance Reviewer, Security Reviewer and Architect open their report with the same block (`VERDICT: PASS|FAIL|INCONCLUSIVE` as the first line, `SNAPSHOT`, `FINDINGS` with `blocking`, `MISSING EVIDENCE`). It is defined in the [contracts](docs/contracts.md#verdict-block) and written inline in each agent, because `docs/` is not installed in projects.
 - Actionable `BLOCKED`: the Tech Lead states `Decision needed:` with the question, the options and the consequence of each.
