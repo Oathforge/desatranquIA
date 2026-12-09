@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) | Español
 
+## Sin publicar (0.1.0-rc.3)
+
+- Veredicto homogéneo: el Code Reviewer, el Performance Reviewer, el Security Reviewer y el Architect abren su informe con el mismo bloque (`VERDICT: PASS|FAIL|INCONCLUSIVE` como primera línea, `SNAPSHOT`, `FINDINGS` con `blocking`, `MISSING EVIDENCE`). Está definido en los [contratos](docs/contracts.es.md#bloque-de-veredicto) y escrito en línea en cada agente, porque `docs/` no se instala en los proyectos.
+- `BLOCKED` accionable: el Tech Lead indica `Decision needed:` con la pregunta, las opciones y la consecuencia de cada una.
+- Registro de delegaciones: el Tech Lead anota `(rol, tarea, snapshot)` y no repite una delegación sobre el mismo snapshot sin motivo.
+- Nueva regresión estática `evaluations/phase7/protocol_profile.py`. Aún no evaluado con un modelo real.
+
 ## 0.1.0-rc.2 — 2026-12-08
 
 - `install.sh` descargable: asistente interactivo y modo no interactivo con `--target` explícito. Descarga la versión fijada, `--version`, el canal `--channel main` (un único commit), `--commit` o un `--package` local. Verifica la suma SHA-256 y el manifiesto antes de ejecutar el paquete, delega en `scripts/install-local.py`, no usa `sudo` y termina con recomendaciones opcionales que no instala.

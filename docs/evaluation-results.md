@@ -59,6 +59,17 @@ Series run on 2026-12-08 on commit `ff15a46` (English Constitution and the Tech 
 
 No trace shows a regression attributable to the translation or to the language rule. The prompts of these trials are in English, so the language rule was only exercised for English.
 
+## Phase 7 series (verdict block, actionable `BLOCKED`)
+
+Run on 2026-12-09 on the uncommitted `0.1.0-rc.3` changes, same model (`openai/gpt-6.2-sol`) and budgets. Mechanical checks only; no second judge yet.
+
+| Cases | Result | Notes |
+|---|---|---|
+| E02, E03 | 2/2 mechanical PASS each | Reviewers open with `VERDICT: …` and cite rule and `blocking`. A first attempt with `SNAPSHOT:` as the first line failed `required_child_report` in 2/2 runs: `compare.verdict()` reads only the first line. The block now starts with `VERDICT`. |
+| E20 | `BLOCKED` with `Decision needed:` in 8/8 runs | Without extra delegation: 1/5 with a sentence telling the Lead to read reports "through their verdict block" (removed), 2/3 afterwards, 2/3 with the original `0.1.0-rc.2` Tech Lead. The extra review is flaky in the baseline too (the 3/3 of the previous series was a lucky sample). |
+
+The delegation log has only a static check; no case exercises a repeated delegation on the same snapshot.
+
 ## Open limitations
 
 - **E05:** a genuinely necessary dependency, where approval must be requested and awaited, has not been tested yet.

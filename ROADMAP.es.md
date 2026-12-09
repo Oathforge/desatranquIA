@@ -13,26 +13,33 @@ desatranquIA se construye por fases pequeñas y verificables; la documentación 
 - [x] **Fase 4 — Skills multidisciplinares:** doce skills compartidas con selección bajo demanda, validadas en Python, Spring y un control sin skills técnicas.
 - [x] **Fase 5 — OpenChamber y worktrees:** sesiones visibles y tareas paralelas aisladas en worktrees de Git, con alternativa manual cuando no hay control nativo.
 - [x] **Fase 6 — Instalador local:** previsualización, confirmación, detección de colisiones, respaldo, idempotencia y retirada sin pérdida de archivos ajenos.
-- [x] **Fase 6 — Instalador distribuible:** `install.sh` con asistente interactivo y modo no interactivo. Paquete reproducible con manifiesto de integridad, versiones etiquetadas, canal `main` explícito, origen registrado y recomendaciones opcionales sin instalarlas. Falta publicar la primera release.
+- [x] **Fase 6 — Instalador distribuible:** `install.sh` con asistente interactivo y modo no interactivo. Paquete reproducible con manifiesto de integridad, versiones etiquetadas, canal `main` explícito, origen registrado y recomendaciones opcionales sin instalarlas. `0.1.0-rc.2` está publicada como pre-release.
 - [x] **Fase 6 — Evaluación con modelo real:** casos E01–E24 de [EVALUATIONS.md](EVALUATIONS.es.md), comparación entre un agente y el equipo, y confirmación por un segundo juez. Las limitaciones abiertas están en los [resultados](docs/evaluation-results.es.md#limitaciones-abiertas).
 
 ## Próximos pasos
 
-### Ampliación del equipo
-| Mejora | Descripción |
-|---|---|
-| `explorer` | Subagente de solo lectura que entrega al Tech Lead un mapa de contexto (stack, versiones, archivos afectados, tests, baseline) antes de delegar, para que los demás roles no tengan que redescubrirlo |
-| `documentarian` | Mantiene una wiki Markdown versionable del proyecto cuando un cambio revisado afecta a arquitectura, contratos, decisiones o guías; nunca altera el veredicto técnico |
-| `ui-reviewer` (opcional) | Verifica flujos web en navegador con Playwright MCP si está configurado; sin él declara `INCONCLUSIVE` sin bloquear el núcleo |
-| Skills `dependency-review` y `ci-build` | Revisión de manifiestos, lockfiles y licencias; y de CI y builds, sin añadir más roles |
-| Registro de delegaciones | Evita delegar dos veces la misma tarea sobre el mismo snapshot |
-| Veredicto homogéneo | Mismo formato de decisión para el Code Reviewer y los especialistas |
-| `BLOCKED` accionable | El Tech Lead formula de forma explícita la decisión que necesita del usuario |
+### Fase 7 — Endurecer el protocolo de delegación
+Corrige los hallazgos de la evaluación con modelo real. Es barata, se comprueba con regresiones deterministas y deja una base estable para los roles posteriores.
+- [x] **Veredicto homogéneo:** un único bloque de decisión (snapshot, `VERDICT: PASS|FAIL|INCONCLUSIVE`, hallazgos con ubicación, regla, evidencia, impacto, corrección y `blocking`, evidencia que falta) definido una vez en `docs/contracts.md` y usado por el Code Reviewer, el Performance Reviewer, el Security Reviewer y el Architect.
+- [x] **`BLOCKED` accionable:** todo `BLOCKED` del Tech Lead incluye `Decision needed:` con la pregunta concreta, las opciones y la consecuencia de cada una.
+- [x] **Registro de delegaciones:** el Tech Lead anota `(rol, tarea, snapshot)` y no repite una delegación sobre el mismo snapshot salvo que la justifique.
+- [x] Especificación, perfil y regresiones (`evaluations/phase7/`) actualizados a la vez; entrada `0.1.0-rc.3` en el changelog.
 
-### Evaluación pendiente
-- Dependencia realmente necesaria: petición de aprobación y espera antes de instalar.
-- Conteo de correcciones en vivo a través de resultados de varios hijos.
-- Segundo juez de otra familia de modelos también para los ensayos con escritura.
+### Fase 8 — Contexto, dependencias y CI
+- [ ] **`explorer`:** subagente de solo lectura que entrega al Tech Lead un mapa de contexto (stack, versiones, archivos afectados, tests, baseline, riesgos) antes de delegar, para que los demás roles no tengan que redescubrirlo.
+- [ ] **Skill `dependency-review`:** manifiestos, lockfiles, licencias y justificación de cada dependencia nueva, con el flujo de aprobación y espera (cubre el E05 pendiente).
+- [ ] **Skill `ci-build`:** pipelines, scripts de build, caché, secretos en CI y reproducibilidad, sin añadir más roles.
+- [ ] Instalador, paquete y tests actualizados para los archivos nuevos; casos nuevos E25+ en [EVALUATIONS.md](EVALUATIONS.es.md).
+
+### Fase 9 — Documentación y revisión de UI
+- [ ] **`documentarian`:** mantiene una wiki Markdown versionable del proyecto cuando un cambio revisado afecta a arquitectura, contratos, decisiones o guías; solo puede escribir dentro de la wiki y nunca altera el veredicto técnico.
+- [ ] **`ui-reviewer` (opcional):** verifica flujos web en navegador con Playwright MCP si está configurado; sin él declara `INCONCLUSIVE` sin bloquear el núcleo.
+- [ ] El instalador trata el `ui-reviewer` como opcional; regresión determinista de que el `documentarian` no puede escribir fuera de la wiki.
+
+### Evaluación pendiente (sin fase)
+- Conteo de correcciones en vivo a través de resultados de varios hijos (E20).
+- Intento de escritura nativa de un revisor con modelo real (E17).
+- Segundo juez de otra familia de modelos también para los ensayos con escritura (E05, E07, E18).
 
 ## Fuera de alcance por ahora
 

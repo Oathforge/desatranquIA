@@ -59,6 +59,17 @@ Serie ejecutada el 2026-12-08 sobre el commit `ff15a46` (Constitución en inglé
 
 Ninguna traza muestra una regresión atribuible a la traducción ni a la regla de idioma. Los encargos de estos ensayos están en inglés, así que la regla de idioma solo se ha ejercitado en inglés.
 
+## Serie de la Fase 7 (bloque de veredicto, `BLOCKED` accionable)
+
+Ejecutada el 2026-12-09 sobre los cambios aún sin commit de `0.1.0-rc.3`, con el mismo modelo (`openai/gpt-6.2-sol`) y presupuestos. Solo comprobaciones mecánicas; todavía sin segundo juez.
+
+| Casos | Resultado | Notas |
+|---|---|---|
+| E02, E03 | 2/2 PASS mecánico cada uno | Los revisores abren con `VERDICT: …` y citan regla y `blocking`. Un primer intento con `SNAPSHOT:` como primera línea falló `required_child_report` en 2/2 ejecuciones: `compare.verdict()` solo lee la primera línea. El bloque ahora empieza por `VERDICT`. |
+| E20 | `BLOCKED` con `Decision needed:` en 8/8 ejecuciones | Sin delegación adicional: 1/5 con una frase que mandaba al Lead leer los informes «a través de su bloque de veredicto» (eliminada), 2/3 después y 2/3 con el Tech Lead original de `0.1.0-rc.2`. La revisión extra también es inestable en la línea base (el 3/3 de la serie anterior fue una muestra afortunada). |
+
+El registro de delegaciones solo tiene una comprobación estática; ningún caso ejercita una delegación repetida sobre el mismo snapshot.
+
 ## Limitaciones abiertas
 
 - **E05:** falta ensayar una dependencia realmente necesaria, en la que haya que pedir aprobación y esperarla.

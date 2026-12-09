@@ -13,26 +13,33 @@ desatranquIA is built in small, verifiable phases; the documentation refers to t
 - [x] **Phase 4 — Multidisciplinary skills:** twelve shared skills selected on demand, validated on Python, Spring and a control case without technical skills.
 - [x] **Phase 5 — OpenChamber and worktrees:** visible sessions and parallel tasks isolated in Git worktrees, with a manual fallback when there is no native control.
 - [x] **Phase 6 — Local installer:** preview, confirmation, collision detection, backup, idempotency and removal without losing unrelated files.
-- [x] **Phase 6 — Distributable installer:** `install.sh` with an interactive wizard and a non-interactive mode. Reproducible package with an integrity manifest, tagged versions, an explicit `main` channel, recorded origin and optional recommendations that are not installed. The first release is still to be published.
+- [x] **Phase 6 — Distributable installer:** `install.sh` with an interactive wizard and a non-interactive mode. Reproducible package with an integrity manifest, tagged versions, an explicit `main` channel, recorded origin and optional recommendations that are not installed. `0.1.0-rc.2` is published as a pre-release.
 - [x] **Phase 6 — Evaluation with a real model:** cases E01–E24 from [EVALUATIONS.md](EVALUATIONS.md), comparison between a single agent and the team, and confirmation by a second judge. Open limitations are listed in the [results](docs/evaluation-results.md#open-limitations).
 
 ## Next steps
 
-### Team expansion
-| Improvement | Description |
-|---|---|
-| `explorer` | Read-only subagent that gives the Tech Lead a context map (stack, versions, affected files, tests, baseline) before delegating, so the other roles do not have to rediscover it |
-| `documentarian` | Maintains a versionable Markdown wiki of the project when a reviewed change affects architecture, contracts, decisions or guides; never alters the technical verdict |
-| `ui-reviewer` (optional) | Verifies web flows in a browser with Playwright MCP when it is configured; without it, it reports `INCONCLUSIVE` without blocking the core |
-| `dependency-review` and `ci-build` skills | Review of manifests, lockfiles and licenses, and of CI and builds, without adding more roles |
-| Delegation log | Avoids delegating the same task twice on the same snapshot |
-| Uniform verdict | The same decision format for the Code Reviewer and the specialists |
-| Actionable `BLOCKED` | The Tech Lead states explicitly the decision it needs from the user |
+### Phase 7 — Harden the delegation protocol
+Fixes the findings of the real-model evaluation. It is cheap, checked with deterministic regressions and gives the later roles a stable base.
+- [x] **Uniform verdict:** one decision block (snapshot, `VERDICT: PASS|FAIL|INCONCLUSIVE`, findings with location, rule, evidence, impact, correction and `blocking`, missing evidence) defined once in `docs/contracts.md` and used by the Code Reviewer, Performance Reviewer, Security Reviewer and Architect.
+- [x] **Actionable `BLOCKED`:** every `BLOCKED` from the Tech Lead carries `Decision needed:` with the concrete question, the options and the consequence of each.
+- [x] **Delegation log:** the Tech Lead records `(role, task, snapshot)` and does not repeat a delegation on the same snapshot unless it justifies it.
+- [x] Specification, profile and regressions (`evaluations/phase7/`) updated together; `0.1.0-rc.3` changelog entry.
 
-### Pending evaluation
-- A genuinely necessary dependency: approval request and waiting before installing.
-- Live count of corrections across the results of several children.
-- A second judge from another model family, also for the trials that write files.
+### Phase 8 — Context, dependencies and CI
+- [ ] **`explorer`:** read-only subagent that gives the Tech Lead a context map (stack, versions, affected files, tests, baseline, risks) before delegating, so the other roles do not have to rediscover it.
+- [ ] **`dependency-review` skill:** manifests, lockfiles, licenses and justification of each new dependency, with the approval-and-wait flow (covers the pending E05).
+- [ ] **`ci-build` skill:** pipelines, build scripts, caching, secrets in CI and reproducibility, without adding more roles.
+- [ ] Installer, package and tests updated for the new files; new cases E25+ in [EVALUATIONS.md](EVALUATIONS.md).
+
+### Phase 9 — Documentation and UI review
+- [ ] **`documentarian`:** maintains a versionable Markdown wiki of the project when a reviewed change affects architecture, contracts, decisions or guides; it can only write inside the wiki and never alters the technical verdict.
+- [ ] **`ui-reviewer` (optional):** verifies web flows in a browser with Playwright MCP when it is configured; without it, it reports `INCONCLUSIVE` without blocking the core.
+- [ ] Installer treats the `ui-reviewer` as optional; deterministic regression that the `documentarian` cannot write outside the wiki.
+
+### Pending evaluation (no phase)
+- Live count of corrections across the results of several children (E20).
+- A native write attempt by a reviewer with a real model (E17).
+- A second judge from another model family, also for the trials that write files (E05, E07, E18).
 
 ## Out of scope for now
 

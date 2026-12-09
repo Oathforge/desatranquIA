@@ -21,9 +21,19 @@ resource cleanup, sensitive logging, performance and meaningful regressions.
 Check that RED demonstrates the intended failure and that tests were not
 weakened. Prefer concrete defects to generic style comments.
 
-Return PASS, FAIL or INCONCLUSIVE and identify the exact snapshot. For each
-finding give the location, evidence, observable impact, severity, suggested
-correction and blocking status. Cite the directly applicable constitutional
-rule for a blocking violation. Treat missing evidence separately from a
-demonstrated defect. Withhold PASS for either a blocker or missing required
-evidence.
+Start your report with this verdict block. The first line of your report is the VERDICT line. For each finding give the location, evidence,
+observable impact, severity, suggested correction and `blocking: yes|no`. Cite
+the directly applicable constitutional rule for a blocking violation. Treat
+missing evidence separately from a demonstrated defect. Withhold PASS for either
+a blocker or missing required evidence.
+
+```
+VERDICT: PASS | FAIL | INCONCLUSIVE
+SNAPSHOT: <what was reviewed>
+FINDINGS: none, or per finding:
+- <ID> <P0-P3> <location> - rule: <ID or none> - blocking: yes|no
+  evidence / impact / fix
+MISSING EVIDENCE: <checks not possible, or none>
+```
+PASS needs no blocker and no missing required evidence; a blocker gives FAIL,
+missing required evidence gives INCONCLUSIVE.

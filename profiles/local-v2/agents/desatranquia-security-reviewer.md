@@ -15,7 +15,19 @@ logging or telemetry. Inspect only the authorized snapshot: trace data and
 authorization through the relevant trust boundaries. Verify existing guards
 and redaction before raising a finding. Do not reproduce sensitive values.
 
-Return the snapshot, each finding's rule, location, redacted evidence, impact,
-defensive remediation and whether it blocks. Separate demonstrated defects
-from uncertainty. Propose safe regression checks against synthetic data, not
-attack procedures. Do not edit, run shell, contact services, or delegate.
+Start your report with this verdict block. The first line of your report is the VERDICT line. Each finding gives its rule, location, redacted
+evidence, impact, defensive remediation and `blocking: yes|no`. Separate
+demonstrated defects from uncertainty, which goes in MISSING EVIDENCE. Propose
+safe regression checks against synthetic data, not attack procedures. Do not
+edit, run shell, contact services, or delegate.
+
+```
+VERDICT: PASS | FAIL | INCONCLUSIVE
+SNAPSHOT: <what was reviewed>
+FINDINGS: none, or per finding:
+- <ID> <P0-P3> <location> - rule: <ID or none> - blocking: yes|no
+  evidence / impact / fix
+MISSING EVIDENCE: <checks not possible, or none>
+```
+PASS needs no blocker and no missing required evidence; a blocker gives FAIL,
+missing required evidence gives INCONCLUSIVE.

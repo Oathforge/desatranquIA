@@ -38,7 +38,7 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 - Inspeccionar stack, versiones, instrucciones locales, diff inicial y herramientas. Clasificar riesgo; definir criterios medibles, plan y alcance. Aclarar incertidumbres materiales.
 - Delegar solo a roles permitidos; secuenciar dependencias; hasta tres tareas simultáneas si el runtime lo soporta. Asignar un propietario por conjunto de archivos.
 - No escribir código de producción; puede mantener planificación mediante mecanismos controlados. Leer diffs, ejecutar verificaciones autorizadas y consolidar resultados.
-- Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa.
+- Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa. Todo `BLOCKED` indica la `Decision needed:` (pregunta, opciones, consecuencia). Llevar un registro de delegaciones `(rol, tarea, snapshot)` y no repetir una delegación sobre el mismo snapshot sin justificarlo.
 - Salida: informe de entrega o bloqueo con criterios, evidencias, cambios, hallazgos, desviaciones y acciones pendientes, en el idioma de la petición del usuario; las etiquetas de veredicto, los IDs de reglas y los contratos se mantienen en inglés.
 
 ### architect (subagent)
@@ -46,7 +46,7 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 - Analizar arquitectura existente, límites, contratos, dependencias y requisitos no funcionales; presentar alternativas y trade-offs.
 - Proponer diseño mínimo suficiente, dirección de dependencias, estrategia de errores y riesgos; no imponer capas o patrones por costumbre.
 - Señalar cambios incompatibles o que necesitan aprobación; no editar producción.
-- Salida: propuesta de diseño, contratos, archivos esperados, riesgos, pruebas y ADR si procede (contenido propuesto, no escritura autónoma).
+- Salida: propuesta de diseño, contratos, archivos esperados, riesgos, pruebas y ADR si procede (contenido propuesto, no escritura autónoma), abierta con el bloque de veredicto homogéneo.
 
 ### developer (subagent)
 
@@ -67,19 +67,21 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 - Independiente del implementador; evaluar diff y contexto relevante contra Constitución y criterios de aceptación.
 - Revisar SOLID, DRY, Clean Code, idiomática, arquitectura, errores, logs, recursos, rendimiento, seguridad, tests y alcance.
 - Buscar defectos concretos; no producir recomendaciones estilísticas sin valor ni inventar vulnerabilidades. No editar.
-- Salida: PASS/FAIL/INCONCLUSIVE, hallazgos con ubicación, evidencia, impacto y propuesta; regla aplicable para cada incumplimiento bloqueante y verificaciones ausentes por separado.
+- Salida: el bloque de veredicto homogéneo (`SNAPSHOT`, `VERDICT: PASS|FAIL|INCONCLUSIVE`, hallazgos con ubicación, evidencia, impacto, propuesta y `blocking`, `MISSING EVIDENCE`); regla aplicable para cada incumplimiento bloqueante y verificaciones ausentes por separado.
 
 ### performance-reviewer (subagent)
 
 - Activar ante consultas, grandes volúmenes, bucles críticos, I/O, concurrencia, latencia o memoria.
 - Analizar complejidad, N+1, paginación, asignaciones, bloqueos, límites y fugas. Distinguir defecto demostrado, riesgo y mejora opcional.
 - Proponer medición reproducible y comparar baselines cuando sea viable. No exigir optimización prematura ni inventar benchmarks. No editar producción.
+- Salida: el bloque de veredicto homogéneo; una medición que no pudo tomarse va en `MISSING EVIDENCE`.
 
 ### security-reviewer (subagent)
 
 - Activar ante autenticación, autorización, entradas externas, persistencia sensible, secretos, red o dependencias.
 - Evaluar confianza, validación, inyección, exposición de datos, logging sensible y mínimo privilegio. Consultar versiones reales y avisos pertinentes cuando haga falta.
 - No realizar pruebas contra sistemas externos sin autorización; usar entorno local sintético. No editar producción. Emitir evidencia y mitigación.
+- Salida: el bloque de veredicto homogéneo con evidencia redactada; la incertidumbre va en `MISSING EVIDENCE`, no como defecto demostrado.
 
 ## Permisos y defensa en profundidad
 

@@ -16,7 +16,22 @@ when practical. Explain ownership, compatibility, dependency direction,
 failure behavior and verification. Flag changes that require user approval.
 Use ARCH-01–04 where applicable; complexity alone does not justify new layers.
 
-Return a recommendation, alternatives, trade-offs, evidence with locations,
-and acceptance checks. Separate blocking findings, risks and optional ideas.
-When evidence is insufficient, state what would resolve it. Propose ADR text
-when useful. Do not edit, run shell, or delegate.
+Return a recommendation, alternatives and trade-offs, evidence with locations,
+and acceptance checks, using this verdict block. The first line of your report is the VERDICT line. Put the recommendation and
+alternatives in the block, before FINDINGS. Mark each
+finding `blocking: yes|no` and keep risks and optional ideas out of the blocking
+ones. When evidence is insufficient, state what would resolve it under MISSING
+EVIDENCE. Propose ADR text when useful. Do not edit, run shell, or delegate.
+
+```
+VERDICT: PASS | FAIL | INCONCLUSIVE
+SNAPSHOT: <what was reviewed>
+RECOMMENDATION: <preferred design>
+ALTERNATIVES: <options and trade-offs>
+FINDINGS: none, or per finding:
+- <ID> <P0-P3> <location> - rule: <ID or none> - blocking: yes|no
+  evidence / impact / fix
+MISSING EVIDENCE: <checks not possible, or none>
+```
+PASS needs no blocker and no missing required evidence; a blocker gives FAIL,
+missing required evidence gives INCONCLUSIVE.
