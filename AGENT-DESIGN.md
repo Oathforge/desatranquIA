@@ -36,10 +36,19 @@ Each agent file defines a description useful for routing, mode, permissions, res
 
 - Input: the user's request, the repository state and the applicable rules.
 - Inspect the stack, versions, local instructions, initial diff and tools. Classify the risk; define measurable criteria, plan and scope. Clarify material uncertainties.
+- If the stack, affected files or test command are still unknown for a non-trivial change, ask the explorer once and pass its context map in each later delegation.
 - Delegate only to allowed roles; sequence dependencies; up to three simultaneous tasks if the runtime supports it. Assign one owner per set of files.
 - Never write production code; may maintain planning through controlled mechanisms. Read diffs, run authorized verifications and consolidate results.
 - Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules. Every `BLOCKED` states the `Decision needed:` (question, options, consequence). Keep a delegation log of `(role, task, snapshot)` and do not repeat a delegation on the same snapshot without justification.
 - Output: delivery or blocking report with criteria, evidence, changes, findings, deviations and pending actions, written in the language of the user's request; verdict labels, rule IDs and contracts stay in English.
+- No report repeats a secret value, even one that looks synthetic: the Tech Lead, Code Reviewer, Security Reviewer and explorer cite its location and redact it (LOG-01). The Developer and Test Engineer skip technology discovery when a context map was delegated.
+
+### explorer (subagent)
+
+- Read-only: no edit, no shell, no delegation. It only reads files and loads `technology-discovery`.
+- Invoked by the Tech Lead when context is missing, before delegating. It answers one question about the checkout and does not give a verdict.
+- Establish stack, declared/resolved/observed versions with sources, affected files, test locations, the baseline command, build and CI scripts, dependencies and risks. Label what could not be verified; a command it identified but did not run is reported as such (TEST-07).
+- Output: a context map that opens with the line `CONTEXT MAP` (defined in [contracts](docs/contracts.md#context-map) and written inline in the agent, because `docs/` is not installed in projects). The Tech Lead passes the map in the delegation contract so the other roles do not rediscover the context.
 
 ### architect (subagent)
 
@@ -85,12 +94,12 @@ Each agent file defines a description useful for routing, mode, permissions, res
 
 ## Permissions and defense in depth
 
-| Capability | Tech Lead | Developer | Test Engineer | Architect / Reviewers |
+| Capability | Tech Lead | Developer | Test Engineer | Explorer / Architect / Reviewers |
 |---|---|---|---|---|
 | Read the project | Yes | Yes | Yes | Yes |
 | Edit production code | No | Within scope | No | No |
 | Edit tests | No | Depending on the task | Within scope | No |
-| Shell | Authorized verification | Approved commands | Approved commands | Minimal read/verification by role |
+| Shell | Authorized verification | Approved commands | Approved commands | Minimal read/verification by role (none for the Explorer) |
 | Delegation | Explicit list | No | No | No |
 | New dependencies | Ask for approval | Ask for approval | Ask for approval | Propose |
 | Push | No | No | No | No |
@@ -136,6 +145,8 @@ A skill is a reusable procedure or body of knowledge, not an agent or a new set 
 | code-review | Rubric, severity and structured report |
 | security-review | Trust boundaries, threats and mitigations |
 | technology-discovery | Detect manifests, versions, conventions and tools |
+| dependency-review | Manifests, lockfiles, licenses, justification of each new dependency and approve-and-wait before installing (Code Reviewer, Security Reviewer) |
+| ci-build | Pipelines, build scripts, caching, secrets in CI and reproducibility (Code Reviewer, Architect) |
 
 Reuse installed or reviewed public technical skills before writing your own. An optional technology profile only selects skills and their activation criteria; the roles and the Constitution remain common. Detect actual versions; never invent APIs or require tools that are not installed. See [the pilot's selection and verification guide](docs/local-pilot.md#multidisciplinary-skills-phase-4). Do not load every skill for every task.
 

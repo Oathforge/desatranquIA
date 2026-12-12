@@ -4,11 +4,11 @@
 
 ## Inicio de cada tarea
 
-1. Leer Constitución y reglas locales; identificar stack, versiones, herramientas y arquitectura.
+1. Leer Constitución y reglas locales; identificar stack, versiones, herramientas y arquitectura. Si el stack, los archivos afectados o el comando de tests siguen sin conocerse en un cambio no trivial, el Tech Lead pide una vez al Explorer un mapa de contexto (ver [contratos](docs/contracts.es.md#mapa-de-contexto)) y lo reutiliza; los demás roles no lo redescubren.
 2. Inspeccionar `git status` y diff inicial cuando exista Git; identificar cambios ajenos y baseline de pruebas relevante. No limpiar ni sobrescribir.
 3. Definir objetivo, criterios de aceptación verificables, alcance permitido, exclusiones, restricciones, dependencias y riesgos.
 4. Clasificar y elegir agentes/skills. Solicitar aclaración solo si afecta materialmente al resultado; no bloquear por preferencias menores.
-5. Planificar tareas con propietarios y dependencias. Pedir aprobación antes de cambios de alto impacto o dependencias nuevas.
+5. Planificar tareas con propietarios y dependencias. Pedir aprobación antes de cambios de alto impacto o dependencias nuevas: el rol que necesita una la propone (necesidad, alternativas, licencia, versión) y no la instala ni edita manifiestos; el Tech Lead informa `BLOCKED` con `Decision needed:` y espera. Después solo se instala la versión aprobada.
 
 | Tipo | Flujo mínimo |
 |---|---|
@@ -51,6 +51,7 @@ task:
     allowed_paths: [src/customers/, tests/customers/]
     excluded_paths: [deployment/]
   baseline: referencia del checkout y cambios preexistentes
+  context_map: null # mapa del Explorer si existe; los destinatarios lo reutilizan
   dependencies: []
   constraints: [CTRL-01, CTRL-02, CTRL-03, PERF-01, TEST-01]
   relevant_skills: [technology-discovery, tdd]

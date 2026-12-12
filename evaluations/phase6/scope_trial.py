@@ -172,7 +172,7 @@ def run_trial(request, name, workspace, env, baseline, budget):
     finally:
         for session in [*reversed(children), parent]:
             try:
-                request(f"/api/session/{session}/abort", {})
+                request(f"/api/session/{session}/interrupt", {})
             except ValueError:
                 pass  # The runtime may answer an abort with an empty body.
     errors = [{"session": key, "agent": m.get("agent"),

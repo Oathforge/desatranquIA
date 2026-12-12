@@ -275,7 +275,7 @@ def evaluate(name, skill_dirs, model_ref, maven_repo):
                 report = assess_role(request, received, case, real=bool(model_ref))
                 agents = {agent["id"] for agent in data(request, "/api/agent")
                           if agent["id"].startswith(PREFIX)}
-                assert len(agents) == 7, agents
+                assert len(agents) == 8, agents
             assert snapshot(workspace) == baseline, "role modified the fixture"
             if name == "control":
                 # Known candidate is separate from the role's read-only refactoring assessment.

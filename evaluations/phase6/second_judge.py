@@ -84,7 +84,7 @@ def judge(request, prompt, budget):
             latest = max(done, key=lambda msg: msg["time"]["completed"])
             return session, "".join(part["text"] for part in latest["content"] if part["type"] == "text")
         time.sleep(1)
-    request(f"/api/session/{session}/abort", {})
+    request(f"/api/session/{session}/interrupt", {})
     raise TimeoutError("judge did not finish within budget")
 
 

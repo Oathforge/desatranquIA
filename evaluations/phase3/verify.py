@@ -293,11 +293,11 @@ def evaluate(model_ref=None, selected=None, connected=False):
                     received.clear()
                 status, agents = request("/api/agent")
                 assert status == 200
-                expected = {"tech-lead", "developer", "test-engineer", "code-reviewer", ARCH, PERF, SEC}
+                expected = {"tech-lead", "developer", "test-engineer", "code-reviewer", "explorer", ARCH, PERF, SEC}
                 found = {agent["id"].removeprefix(PREFIX): agent["mode"]
                          for agent in agents["data"] if agent["id"].startswith(PREFIX)}
                 assert found == {role: "primary" if role == "tech-lead" else "subagent" for role in expected}
-    print("Seven roles discovered; fixture unchanged")
+    print("Eight roles discovered; fixture unchanged")
 
 
 if __name__ == "__main__":

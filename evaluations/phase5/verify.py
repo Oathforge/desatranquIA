@@ -67,7 +67,7 @@ def verify(workspace, identifier):
     query = urlencode({"location[directory]": str(workspace)})
     agents = request(workspace, f"/api/agent?{query}")
     modes = {agent["id"]: agent["mode"] for agent in agents if agent["id"].startswith(PREFIX)}
-    assert len(modes) == 7 and modes[LEAD] == "primary" and modes[REVIEWER] == "subagent", modes
+    assert len(modes) == 8 and modes[LEAD] == "primary" and modes[REVIEWER] == "subagent", modes
     children = request(workspace, f"/api/session?parentID={identifier}")
     assert len(children) == 1, f"expected one native child, found {len(children)}"
     child = children[0]["id"]

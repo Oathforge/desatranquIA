@@ -132,6 +132,9 @@ def main():
                 except Exception as error:
                     failures.append((task, error))
 
+            # Both servers share one data directory; concurrent first starts race on its database migration.
+            with server(checkout, env):
+                pass
             workers = [Thread(target=run, args=(task, workspace)) for task, workspace in paths.items()]
             for worker in workers:
                 worker.start()

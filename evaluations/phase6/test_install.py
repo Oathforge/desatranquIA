@@ -212,7 +212,7 @@ class InstallTest(ProjectTestCase):
 
         self.run_cli("install", "--yes")
         agents = [agent for agent in debug("agents") if agent["id"].startswith("desatranquia-")]
-        self.assertEqual(len(agents), 7)
+        self.assertEqual(len(agents), 8)
         sources = debug("config")
         installed = next(item for item in sources if item["path"] == str(self.target / ".opencode/opencode.jsonc"))
         self.assertEqual(installed["info"]["instructions"], ["CONSTITUTION.md"])
@@ -400,7 +400,7 @@ class DistributableInstallerTest(ProjectTestCase):
         self.run_sh("--target", str(self.target), "--yes")
         agents = json.loads(subprocess.check_output(["opencode", "debug", "agents", "--standalone"],
                                                     cwd=self.target, env=env, timeout=20))
-        self.assertEqual(len([agent for agent in agents if agent["id"].startswith("desatranquia-")]), 7)
+        self.assertEqual(len([agent for agent in agents if agent["id"].startswith("desatranquia-")]), 8)
 
 
 if __name__ == "__main__":

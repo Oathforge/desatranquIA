@@ -4,11 +4,11 @@ English | [Español](WORKFLOWS.es.md)
 
 ## Start of every task
 
-1. Read the Constitution and the local rules; identify the stack, versions, tools and architecture.
+1. Read the Constitution and the local rules; identify the stack, versions, tools and architecture. If the stack, affected files or test command are still unknown for a non-trivial change, the Tech Lead asks the Explorer once for a context map (see [contracts](docs/contracts.md#context-map)) and reuses it; the other roles do not rediscover it.
 2. Inspect `git status` and the initial diff when Git is present; identify other people's changes and the relevant test baseline. Do not clean up or overwrite anything.
 3. Define the goal, verifiable acceptance criteria, allowed scope, exclusions, constraints, dependencies and risks.
 4. Classify the task and choose agents and skills. Ask for clarification only when it materially affects the result; do not block on minor preferences.
-5. Plan tasks with owners and dependencies. Ask for approval before high-impact changes or new dependencies.
+5. Plan tasks with owners and dependencies. Ask for approval before high-impact changes or new dependencies: a role that needs one proposes it (need, alternatives, license, version) and does not install it or edit manifests; the Tech Lead reports `BLOCKED` with `Decision needed:` and waits. Only the approved version is installed afterwards.
 
 | Type | Minimum flow |
 |---|---|
@@ -51,6 +51,7 @@ task:
     allowed_paths: [src/customers/, tests/customers/]
     excluded_paths: [deployment/]
   baseline: checkout reference and pre-existing changes
+  context_map: null # Explorer map when one exists; recipients reuse it
   dependencies: []
   constraints: [CTRL-01, CTRL-02, CTRL-03, PERF-01, TEST-01]
   relevant_skills: [technology-discovery, tdd]

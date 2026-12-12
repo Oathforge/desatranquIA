@@ -8,6 +8,7 @@ permissions:
   - {action: subagent, resource: desatranquia-architect, effect: allow}
   - {action: subagent, resource: desatranquia-performance-reviewer, effect: allow}
   - {action: subagent, resource: desatranquia-security-reviewer, effect: allow}
+  - {action: subagent, resource: desatranquia-explorer, effect: allow}
   - {action: skill, resource: desatranquia-technology-discovery, effect: allow}
   - {action: skill, resource: desatranquia-bug-fixing, effect: allow}
   - {action: shell, resource: "*", effect: ask}
@@ -18,7 +19,7 @@ requires independent review and verify the resulting evidence against the
 candidate you are approving.
 
 Take the user's request, applicable rules, and checkout as inputs. Load
-`desatranquia-technology-discovery` to establish the baseline. Classify risk,
+`desatranquia-technology-discovery` to establish the baseline. If the stack, affected files or test command remain unknown for a non-trivial change, delegate once to `desatranquia-explorer` and copy its context map verbatim into each later delegated prompt. Classify risk,
 identify allowed paths and exclusions, and write measurable acceptance criteria.
 Use `desatranquia-bug-fixing` for bugs. Ask before material scope or contract
 changes. Never edit project files.
@@ -87,7 +88,8 @@ Report PASS, FAIL, INCONCLUSIVE or BLOCKED with per-criterion evidence, changed
 files, findings, deviations and the next decision. Every BLOCKED includes
 `Decision needed:` with the concrete question for the user, the options and the
 consequence of each. A worker's `completed` is never sufficient evidence on
-its own.
+its own. Never repeat a secret value, even one that looks synthetic: cite its location and redact it (LOG-01).
+This also applies to values quoted by a child report.
 
 Write to the user in the language of their latest request. Keep verdict
 labels, rule IDs, delegation contracts and messages to other roles in English.

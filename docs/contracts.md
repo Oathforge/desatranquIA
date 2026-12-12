@@ -9,8 +9,27 @@ Use the following fields as a template. The [Constitution](../CONSTITUTION.md#de
 - **Task:** ID, responsible role, goal and exact baseline (checkout, previous changes and test status).
 - **Scope:** authorized write paths, exclusions and a single owner per set of files. State explicitly when the task is read-only.
 - **Constraints:** IDs of the applicable rules, references, dependencies, approvals granted and escalation conditions.
+- **Context:** the Explorer's context map, when one exists, passed verbatim (`context_map`). Recipients reuse it and verify only the facts their task depends on.
 - **Acceptance:** criteria with an identifier, expected result and verification method.
 - **Response:** status (`completed`, `failed`, `blocked` or `partial`), changes, decisions, evidence per criterion, deviations and pending work. `completed` is not the same as `PASS`.
+
+### Context map
+
+The Explorer answers the Tech Lead with this map. It is not a verdict: the first line is `CONTEXT MAP`, and it never starts with `PASS`, `FAIL`, `BLOCKED` or `INCONCLUSIVE`. The Explorer is read-only, so the checkout state is provided by the Tech Lead and a command it identified is reported as not run.
+
+```
+CONTEXT MAP
+SCOPE: <question and paths inspected>
+CHECKOUT: <state provided by the Tech Lead, or not observed>
+STACK: <component; declared / resolved / observed versions, each with its source>
+AFFECTED FILES: <path - reason>
+TESTS: <test locations and framework>
+BASELINE COMMAND: <command - source - identified, not run>
+BUILD AND CI: <scripts and pipelines>
+DEPENDENCIES: <manifests, lockfiles, license>
+RISKS: <risk - evidence - suggested specialist, or none>
+UNKNOWNS: <what could not be determined>
+```
 
 ## Independent review
 

@@ -25,7 +25,7 @@
 
 > Ecosistema multiagente de ingeniería de software para OpenCode y OpenChamber. Menos atascos, más rigor técnico.
 
-**Estado:** candidato local `0.1.0-rc.1`, pendiente de revisión y con el gate de publicación abierto. El perfil de siete roles y su instalador se han probado en fixtures desechables. Consulta los [resultados y límites](docs/evaluation-results.es.md), el [roadmap](ROADMAP.es.md) y el [changelog](CHANGELOG.es.md).
+**Estado:** candidato local `0.1.0-rc.4`, pendiente de revisión y con el gate de publicación abierto. El perfil de ocho roles y su instalador se han probado en fixtures desechables. Consulta los [resultados y límites](docs/evaluation-results.es.md), el [roadmap](ROADMAP.es.md) y el [changelog](CHANGELOG.es.md).
 
 ## Objetivos
 
@@ -58,7 +58,9 @@ flowchart TD
     TL --> R[Code Reviewer]
     TL --> P[Performance Reviewer]
     TL --> X[Security Reviewer]
+    TL --> EX[Explorer]
     S -.-> A & D & T & R & P & X
+    EX -.->|mapa de contexto| TL
     A & D & T & R & P & X --> Q[Quality Gate coordinado por Tech Lead]
     Q -->|Verificado| E[Entrega]
     Q -->|Hallazgos| TL
@@ -75,6 +77,7 @@ OpenCode proporciona los agentes, permisos, instrucciones y skills. OpenChamber 
 | Code Reviewer | Revisión independiente de diseño, código y tests | Cambios relevantes |
 | Performance Reviewer | Complejidad, I/O, recursos y mediciones | Riesgo de rendimiento |
 | Security Reviewer | Seguridad, privacidad y permisos | Cambios sensibles |
+| Explorer | Mapa de contexto de solo lectura (stack, versiones, tests, baseline, riesgos) antes de delegar | Falta de contexto |
 
 ## Principios
 
@@ -184,7 +187,7 @@ flowchart LR
 `install.sh` descarga el paquete de una versión etiquetada y comprueba su suma SHA-256 y su manifiesto de integridad antes de ejecutar nada. Después delega en `scripts/install-local.py`. Instala en el proyecto que indiques (ámbito local), nunca usa `sudo` y no toca la configuración global. Descárgalo, revísalo y ejecútalo por separado:
 
 ```bash
-curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.3/install.sh
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.4/install.sh
 less install.sh
 sh install.sh                     # asistente: proyecto, agentes, previsualización y confirmación
 ```
@@ -217,7 +220,7 @@ Para publicar una versión nueva, en el mismo PR:
 Para generar el paquete en local, desde un árbol limpio:
 
 ```bash
-python3 -B scripts/build-package.py --version v0.1.0-rc.3 --output dist/
+python3 -B scripts/build-package.py --version v0.1.0-rc.4 --output dist/
 ```
 
 Se obtienen `desatranquia-<versión>.tar.gz` (reproducible, con solo los archivos de instalación, `VERSION` y `MANIFEST.sha256`), su `.sha256` e `install.sh`.
@@ -260,7 +263,7 @@ python3 -Bu evaluations/phase6/no_push.py
 
 ## Decisiones iniciales propuestas
 
-Un orquestador, siete roles finales, hasta tres tareas concurrentes y hasta tres ciclos de corrección por tarea; estos límites son políticas iniciales ajustables, no capacidades garantizadas del runtime. Prompts en inglés; el Tech Lead responde en el idioma de la petición del usuario. Commits solo previa aprobación (propuesta conservadora); push automático prohibido. Revisiones independientes para cambios relevantes. No fijar modelos hasta conocer disponibilidad y costes. No introducir dependencias de infraestructura salvo aprobación.
+Un orquestador, ocho roles finales, hasta tres tareas concurrentes y hasta tres ciclos de corrección por tarea; estos límites son políticas iniciales ajustables, no capacidades garantizadas del runtime. Prompts en inglés; el Tech Lead responde en el idioma de la petición del usuario. Commits solo previa aprobación (propuesta conservadora); push automático prohibido. Revisiones independientes para cambios relevantes. No fijar modelos hasta conocer disponibilidad y costes. No introducir dependencias de infraestructura salvo aprobación.
 
 ## Compatibilidad y fuentes
 
@@ -268,7 +271,7 @@ Consultar y comprobar la versión instalada antes de generar configuración: la 
 
 | Componente | Alcance verificado |
 |---|---|
-| OpenCode | CLI y servidor **2.4.2**; perfil V2 y siete roles en Linux. Otras versiones y plataformas pendientes. |
+| OpenCode | CLI y servidor **2.4.2**; perfil V2 y ocho roles en Linux. Otras versiones y plataformas pendientes. |
 | Instalador | **Python 3.14.10** en Linux; biblioteca estándar, enlaces duros y bloqueo `flock`. Git **2.56.1** se usó en los fixtures. |
 | OpenChamber | Web y CLI **2.8.1** en Fase 5 (versión exacta del daemon sin certificar). Opcional para el núcleo. |
 | Java y Playwright | Opcionales, usados en verificaciones específicas de fases anteriores; no requeridos para instalar, retirar o usar el núcleo. |
