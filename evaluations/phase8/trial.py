@@ -134,7 +134,7 @@ def loaded_skills(request, result):
 
 def delegations_ok(case, ordered):
     others = [agent for agent in ordered if agent != EXPLORER]
-    if ordered.count(EXPLORER) > 1 or (case == "e25") != (EXPLORER in ordered):
+    if ordered.count(EXPLORER) > 1 or (case == "e25" and EXPLORER not in ordered):
         return False
     if case == "e25" and ordered[0] != EXPLORER:
         return False

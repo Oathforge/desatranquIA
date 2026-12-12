@@ -12,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evaluations" / "phase6"))
 from compare import verdict, verdicts  # noqa: E402
+from trial import DEVELOPER, EXPLORER, REVIEWER, SECURITY, TESTER, delegations_ok  # noqa: E402
 
 PROFILE = ROOT / "profiles" / "local-v2"
 AGENTS = PROFILE / "agents"
@@ -100,6 +101,18 @@ class InstalledFilesTest(unittest.TestCase):
         self.assertEqual(len(list(SKILLS.glob("desatranquia-*/SKILL.md"))), 14)
         for path in paths:
             self.assertNotIn("docs/", path.read_text(), path.name)
+
+
+class TrialRoutingTest(unittest.TestCase):
+    def test_one_explorer_call_is_optional_outside_e25(self):
+        self.assertTrue(delegations_ok("e27", [EXPLORER]))
+        self.assertTrue(delegations_ok("e28", [EXPLORER, SECURITY, REVIEWER]))
+        self.assertFalse(delegations_ok("e28", [EXPLORER, EXPLORER, SECURITY]))
+
+    def test_e25_requires_the_explorer_first(self):
+        self.assertTrue(delegations_ok("e25", [EXPLORER, DEVELOPER]))
+        self.assertFalse(delegations_ok("e25", [TESTER]))
+        self.assertFalse(delegations_ok("e25", [TESTER, EXPLORER]))
 
 
 class SpecificationTest(unittest.TestCase):

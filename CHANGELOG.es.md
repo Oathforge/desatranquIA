@@ -8,7 +8,8 @@
 - Nueva skill `desatranquia-dependency-review` (Code Reviewer, Security Reviewer): manifiestos, lockfiles, licencias, justificación de cada dependencia nueva y flujo de aprobar-y-esperar antes de instalar (`CTRL-01`).
 - Nueva skill `desatranquia-ci-build` (Code Reviewer, Architect): pipelines, scripts de build, caché, secretos en CI y reproducibilidad. El perfil pasa a catorce skills.
 - Nuevos casos E25–E28 en [EVALUATIONS.es.md](EVALUATIONS.es.md) y regresiones en `evaluations/phase8/`; los tests que contaban siete roles ahora cuentan ocho. El instalador y el paquete no necesitaron cambios de código.
-- Aún sin evaluar con modelo real: E25–E28 y la comparación de E20 con el Tech Lead de `0.1.0-rc.3`.
+- Ensayos con modelo real ejecutados ([resultados](docs/evaluation-results.es.md#serie-de-la-fase-8-explorer-skills-de-dependencias-y-ci)): sin regresión en E20/E02; E25, E26 y E28 tienen fallos abiertos.
+- Corregidos dos errores de los arneses: la comprobación de reparto de E26–E28 rechazaba la llamada permitida al explorer y la de worktrees de la Fase 5 tenía una carrera en la primera migración de la base de datos.
 
 ## 0.1.0-rc.3 — 2026-12-09
 
