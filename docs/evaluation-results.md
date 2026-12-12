@@ -85,10 +85,24 @@ Run on 2026-12-12 on the `0.1.0-rc.4` profile (commit `259d338`), 3 runs per cas
 
 Harness fix: `delegations_ok` rejected any explorer call outside E25, although the [phase 8 README](../evaluations/phase8/README.md) allows one in E26 and E28. The saved runs were rescored offline; the change is covered by `context_profile.py`.
 
+### Repeat with `openai/gpt-6.2-sol`
+
+The `gpt-6-luna` series above was repeated with the model of earlier phases, on commit `ae39fa6`. Between both, two profile changes: no report repeats a secret value, and the Test Engineer skips technology discovery when it receives a context map. The explorer trigger and the fixtures did not change. Mechanical checks only.
+
+| Case | Result | Notes |
+|---|---|---|
+| E25 | 2/3 | The failing run skipped the explorer. In the other two no other role reloaded discovery. |
+| E26 | 0/3 | Budget raised to 300 s: no run finished within 120 s. All block correctly, and all also call the Performance Reviewer (138–154 s). |
+| E27 | 3/3 | |
+| E28 | 3/3 (2/3 as run) | One run had its `VERDICT: FAIL` hidden by a harness bug; rescored from the child session. No run repeated the secret. |
+| E20, Phase 8 and rc.3 Tech Lead | 3/3 and 3/3 | No regression observed. |
+| E02, Phase 8 and rc.3 Tech Lead | 3/3 and 3/3 | No regression observed. |
+
+Two more harness bugs, found in this series: sessions that exhausted their budget were aborted through a nonexistent endpoint, which crashed the whole series (now `/interrupt`; the crashed E26 and rc.3 E02 cases were run again); and child reports were joined with a space, hiding a later `VERDICT: FAIL`.
+
 Open items before closing Phase 8:
-- E25: the explorer trigger in the Tech Lead, and discovery reloaded by the Test Engineer (only the Developer's instruction mentions the context map). Whether the model or the prompt causes the skipped explorer is not known.
-- E26: decide whether an extra Performance Reviewer is acceptable, or remove "for speed" from the fixture.
-- E28: secret values must not be repeated in reports, even synthetic ones.
+- E25: the Tech Lead still skips the explorer in one of three runs.
+- E26: decide whether calling the Performance Reviewer for a change justified "for speed" is correct. If it is, the allowed roles of the case must change; if not, the Tech Lead routing.
 
 `evaluations/phase5/worktrees.py` failed on every run, also on a clean `0.1.0-rc.3` export: two servers migrating the same empty data directory at once. It now starts one server first; 6/6 runs passed afterwards.
 

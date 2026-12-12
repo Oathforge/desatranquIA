@@ -30,7 +30,7 @@ Corrige los hallazgos de la evaluación con modelo real. Es barata, se comprueba
 - [x] **Skill `dependency-review`:** manifiestos, lockfiles, licencias y justificación de cada dependencia nueva, con el flujo de aprobación y espera (cubre el E05 pendiente).
 - [x] **Skill `ci-build`:** pipelines, scripts de build, caché, secretos en CI y reproducibilidad, sin añadir más roles.
 - [x] Instalador, paquete y tests actualizados para los archivos nuevos; casos nuevos E25+ en [EVALUATIONS.md](EVALUATIONS.es.md).
-- [ ] Pendiente para cerrar la fase: los [ensayos con modelo real](docs/evaluation-results.es.md#serie-de-la-fase-8-explorer-skills-de-dependencias-y-ci) no muestran regresión en E20/E02, pero E25 falla (explorer omitido, descubrimiento recargado), E26 añade un revisor de más y una ejecución de E28 repitió un secreto.
+- [ ] Pendiente para cerrar la fase: los [ensayos con modelo real](docs/evaluation-results.es.md#serie-de-la-fase-8-explorer-skills-de-dependencias-y-ci) no muestran regresión en E20/E02 y superan E27/E28 con `gpt-6.2-sol`, pero el explorer se sigue omitiendo en 1/3 de E25 y E26 siempre añade un Performance Reviewer.
 
 ### Fase 9 — Documentación y revisión de UI
 - [ ] **`documentarian`:** mantiene una wiki Markdown versionable del proyecto cuando un cambio revisado afecta a arquitectura, contratos, decisiones o guías; solo puede escribir dentro de la wiki y nunca altera el veredicto técnico.

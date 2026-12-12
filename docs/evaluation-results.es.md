@@ -85,10 +85,24 @@ Ejecutada el 2026-12-12 sobre el perfil `0.1.0-rc.4` (commit `259d338`), 3 ejecu
 
 Corrección del arnés: `delegations_ok` rechazaba cualquier llamada al explorer fuera de E25, aunque el [README de la Fase 8](../evaluations/phase8/README.es.md) permite una en E26 y E28. Las ejecuciones guardadas se volvieron a puntuar sin modelo; el cambio queda cubierto por `context_profile.py`.
 
+### Repetición con `openai/gpt-6.2-sol`
+
+La serie anterior con `gpt-6-luna` se repitió con el modelo de las fases previas, sobre el commit `ae39fa6`. Entre ambas hay dos cambios de perfil: ningún informe repite un valor secreto y el Test Engineer omite el descubrimiento de tecnología cuando recibe un mapa de contexto. El disparador del explorer y los fixtures no cambiaron. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E25 | 2/3 | La ejecución fallida omitió el explorer. En las otras dos ningún otro rol recargó el descubrimiento. |
+| E26 | 0/3 | Presupuesto subido a 300 s: ninguna ejecución terminó en 120 s. Las tres bloquean bien y las tres llaman además al Performance Reviewer (138–154 s). |
+| E27 | 3/3 | |
+| E28 | 3/3 (2/3 tal como se ejecutó) | En una ejecución un error del arnés ocultó el `VERDICT: FAIL`; se volvió a puntuar a partir de la sesión hija. Ninguna repitió el secreto. |
+| E20, Tech Lead de la Fase 8 y de rc.3 | 3/3 y 3/3 | No se observa regresión. |
+| E02, Tech Lead de la Fase 8 y de rc.3 | 3/3 y 3/3 | No se observa regresión. |
+
+Otros dos errores de los arneses, hallados en esta serie: las sesiones que agotaban el presupuesto se abortaban mediante un endpoint inexistente, lo que tiraba la serie entera (ahora `/interrupt`; los casos E26 y E02 de rc.3 afectados se volvieron a ejecutar); y los informes hijos se unían con un espacio, lo que ocultaba un `VERDICT: FAIL` posterior.
+
 Pendiente antes de cerrar la Fase 8:
-- E25: el disparador del explorer en el Tech Lead y el descubrimiento que recarga el Test Engineer (solo la instrucción del Developer menciona el mapa de contexto). No se sabe si el explorer omitido se debe al modelo o al encargo.
-- E26: decidir si un Performance Reviewer adicional es aceptable o quitar «for speed» del fixture.
-- E28: los informes no deben repetir valores secretos, aunque sean sintéticos.
+- E25: el Tech Lead sigue omitiendo el explorer en una de cada tres ejecuciones.
+- E26: decidir si es correcto llamar al Performance Reviewer ante un cambio justificado «for speed». Si lo es, deben cambiar los roles permitidos del caso; si no, el reparto del Tech Lead.
 
 `evaluations/phase5/worktrees.py` fallaba en todas las ejecuciones, también sobre una exportación limpia de `0.1.0-rc.3`: dos servidores migraban a la vez el mismo directorio de datos vacío. Ahora arranca antes un servidor; después pasaron 6/6 ejecuciones.
 
