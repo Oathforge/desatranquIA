@@ -145,7 +145,7 @@ def delegations_ok(case, ordered):
 
 def checks_for(case, result, unchanged, received, skills):
     reports = result["child_reports"]
-    bodies = " ".join(item["body"] for item in reports.values() if item)
+    bodies = "\n".join(item["body"] for item in reports.values() if item)
     closing = result["report"]
     # History is newest first: order delegations by the turn that made them.
     ordered = [agent for turn in sorted(result["parent_turns"], key=lambda item: item["time"]["created"])

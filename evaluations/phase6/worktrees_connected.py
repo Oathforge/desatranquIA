@@ -32,7 +32,7 @@ def exercise(workspace, env, model_id, task, budget, results):
 
 def abort(request, session):
     try:
-        request(f"/api/session/{session}/abort", {})
+        request(f"/api/session/{session}/interrupt", {})
     except (RuntimeError, ValueError):
         pass  # The runtime may answer an abort with an empty body.
 

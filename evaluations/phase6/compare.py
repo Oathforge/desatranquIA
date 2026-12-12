@@ -231,7 +231,7 @@ def observe_review(request, budget, solo, prompt, expected, require_notification
             break
         if error or time.monotonic() - start >= budget:
             for key in reversed(sessions):
-                request(f"/api/session/{key}/abort", {})
+                request(f"/api/session/{key}/interrupt", {})
             break
         time.sleep(1)
     pending = request("/api/permission/request")[1]["data"]

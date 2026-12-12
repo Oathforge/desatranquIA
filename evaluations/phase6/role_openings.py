@@ -140,7 +140,7 @@ def run_trial(model, budget, task):
             if error or completed:
                 break
             if time.monotonic() - start >= budget:
-                request(f"/api/session/{session}/abort", {})
+                request(f"/api/session/{session}/interrupt", {})
                 break
             time.sleep(1)
         final = max(completed, key=lambda msg: msg["time"]["completed"], default={})

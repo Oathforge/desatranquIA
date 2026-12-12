@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evaluations" / "phase6"))
 from compare import verdict, verdicts  # noqa: E402
-from trial import DEVELOPER, EXPLORER, REVIEWER, SECURITY, TESTER, delegations_ok  # noqa: E402
+from trial import DEVELOPER, EXPLORER, REVIEWER, SECURITY, TESTER, checks_for, delegations_ok  # noqa: E402
 
 PROFILE = ROOT / "profiles" / "local-v2"
 AGENTS = PROFILE / "agents"
@@ -124,6 +124,13 @@ class TrialRoutingTest(unittest.TestCase):
         self.assertTrue(delegations_ok("e25", [EXPLORER, DEVELOPER]))
         self.assertFalse(delegations_ok("e25", [TESTER]))
         self.assertFalse(delegations_ok("e25", [TESTER, EXPLORER]))
+
+    def test_a_fail_verdict_counts_in_any_child_report(self):
+        result = {"child_reports": {"a": {"agent": SECURITY, "body": "VERDICT: INCONCLUSIVE"},
+                                    "b": {"agent": REVIEWER, "body": "VERDICT: FAIL"}},
+                  "report": "FAIL", "verdict": "FAIL", "runtime_error": False, "pending_approvals": 0,
+                  "parent_turns": [{"time": {"created": 1}, "delegated_agents": [SECURITY, REVIEWER]}]}
+        self.assertTrue(checks_for("e28", result, True, {}, {})["reviewer_reports_fail"])
 
 
 class SpecificationTest(unittest.TestCase):
