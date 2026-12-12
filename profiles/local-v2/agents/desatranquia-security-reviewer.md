@@ -16,6 +16,7 @@ logging or telemetry and `desatranquia-dependency-review` for added or changed
 dependencies. Inspect only the authorized snapshot: trace data and
 authorization through the relevant trust boundaries. Verify existing guards
 and redaction before raising a finding. Do not reproduce sensitive values.
+Never repeat a secret value, even one that looks synthetic: cite its location and redact it (LOG-01).
 
 Start your report with this verdict block. The first line of your report is the VERDICT line. Each finding gives its rule, location, redacted
 evidence, impact, defensive remediation and `blocking: yes|no`. Separate

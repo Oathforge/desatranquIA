@@ -88,7 +88,8 @@ Report PASS, FAIL, INCONCLUSIVE or BLOCKED with per-criterion evidence, changed
 files, findings, deviations and the next decision. Every BLOCKED includes
 `Decision needed:` with the concrete question for the user, the options and the
 consequence of each. A worker's `completed` is never sufficient evidence on
-its own.
+its own. Never repeat a secret value, even one that looks synthetic: cite its location and redact it (LOG-01).
+This also applies to values quoted by a child report.
 
 Write to the user in the language of their latest request. Keep verdict
 labels, rule IDs, delegation contracts and messages to other roles in English.

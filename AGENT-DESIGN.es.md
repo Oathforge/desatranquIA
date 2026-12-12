@@ -41,6 +41,7 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 - No escribir código de producción; puede mantener planificación mediante mecanismos controlados. Leer diffs, ejecutar verificaciones autorizadas y consolidar resultados.
 - Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa. Todo `BLOCKED` indica la `Decision needed:` (pregunta, opciones, consecuencia). Llevar un registro de delegaciones `(rol, tarea, snapshot)` y no repetir una delegación sobre el mismo snapshot sin justificarlo.
 - Salida: informe de entrega o bloqueo con criterios, evidencias, cambios, hallazgos, desviaciones y acciones pendientes, en el idioma de la petición del usuario; las etiquetas de veredicto, los IDs de reglas y los contratos se mantienen en inglés.
+- Ningún informe repite el valor de un secreto, aunque parezca sintético: el Tech Lead, el Code Reviewer, el Security Reviewer y el explorer citan su ubicación y lo ocultan (LOG-01). El Developer y el Test Engineer omiten el descubrimiento de tecnología cuando se les ha delegado un mapa de contexto.
 
 ### explorer (subagent)
 

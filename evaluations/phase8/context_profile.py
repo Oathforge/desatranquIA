@@ -76,6 +76,17 @@ class TechLeadTest(unittest.TestCase):
     def test_developer_skips_discovery_when_a_map_was_delegated(self):
         self.assertIn("unknown and no context map was delegated", squash(agent("developer")))
 
+    def test_test_engineer_skips_discovery_when_a_map_was_delegated(self):
+        prompt = " ".join((AGENTS / "desatranquia-test-engineer.md").read_text().split())
+        self.assertIn("only if stack conventions are unknown and no context map was delegated", prompt)
+
+
+class SecretRedactionTest(unittest.TestCase):
+    def test_reporting_roles_may_not_repeat_a_secret_value(self):
+        for role in ("tech-lead", "code-reviewer", "security-reviewer", "explorer"):
+            prompt = " ".join((AGENTS / f"desatranquia-{role}.md").read_text().split())
+            self.assertIn("Never repeat a secret value, even one that looks synthetic", prompt, role)
+
 
 class SkillTest(unittest.TestCase):
     def test_new_skills_exist_with_matching_names(self):

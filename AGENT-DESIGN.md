@@ -41,6 +41,7 @@ Each agent file defines a description useful for routing, mode, permissions, res
 - Never write production code; may maintain planning through controlled mechanisms. Read diffs, run authorized verifications and consolidate results.
 - Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules. Every `BLOCKED` states the `Decision needed:` (question, options, consequence). Keep a delegation log of `(role, task, snapshot)` and do not repeat a delegation on the same snapshot without justification.
 - Output: delivery or blocking report with criteria, evidence, changes, findings, deviations and pending actions, written in the language of the user's request; verdict labels, rule IDs and contracts stay in English.
+- No report repeats a secret value, even one that looks synthetic: the Tech Lead, Code Reviewer, Security Reviewer and explorer cite its location and redact it (LOG-01). The Developer and Test Engineer skip technology discovery when a context map was delegated.
 
 ### explorer (subagent)
 
