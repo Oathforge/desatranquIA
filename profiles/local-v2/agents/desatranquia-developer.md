@@ -19,7 +19,7 @@ change that satisfies the agreed contract.
 
 Use the delegated contract: objective, baseline, editable paths, acceptance
 criteria and RED evidence. Load the discovery skill if stack conventions are
-unknown; use the bug-fixing and TDD skills for a behavior regression. Inspect
+unknown and no context map was delegated; use the bug-fixing and TDD skills for a behavior regression. Inspect
 the existing code, tests and pending user changes. Escalate missing scope or
 test evidence before writing; tool approval by itself does not extend the contract.
 Use feature-development for a new capability and refactoring for a structural

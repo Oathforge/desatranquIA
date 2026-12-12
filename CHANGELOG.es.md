@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) | Español
 
+## 0.1.0-rc.4 — 2026-12-09
+
+- Nuevo subagente de solo lectura `desatranquia-explorer`: devuelve un mapa de contexto (`CONTEXT MAP`: stack, versiones, archivos afectados, tests, comando de baseline, riesgos) antes de delegar. El Tech Lead lo invoca una vez cuando se desconoce el stack, los archivos afectados o el comando de tests y pasa el mapa en el contrato de delegación (`context_map`). No tiene shell, edición ni delegación. El perfil pasa a ocho roles.
+- Nueva skill `desatranquia-dependency-review` (Code Reviewer, Security Reviewer): manifiestos, lockfiles, licencias, justificación de cada dependencia nueva y flujo de aprobar-y-esperar antes de instalar (`CTRL-01`).
+- Nueva skill `desatranquia-ci-build` (Code Reviewer, Architect): pipelines, scripts de build, caché, secretos en CI y reproducibilidad. El perfil pasa a catorce skills.
+- Nuevos casos E25–E28 en [EVALUATIONS.es.md](EVALUATIONS.es.md) y regresiones en `evaluations/phase8/`; los tests que contaban siete roles ahora cuentan ocho. El instalador y el paquete no necesitaron cambios de código.
+- Aún sin evaluar con modelo real: E25–E28 y la comparación de E20 con el Tech Lead de `0.1.0-rc.3`.
+
 ## 0.1.0-rc.3 — 2026-12-09
 
 - Veredicto homogéneo: el Code Reviewer, el Performance Reviewer, el Security Reviewer y el Architect abren su informe con el mismo bloque (`VERDICT: PASS|FAIL|INCONCLUSIVE` como primera línea, `SNAPSHOT`, `FINDINGS` con `blocking`, `MISSING EVIDENCE`). Está definido en los [contratos](docs/contracts.es.md#bloque-de-veredicto) y escrito en línea en cada agente, porque `docs/` no se instala en los proyectos.

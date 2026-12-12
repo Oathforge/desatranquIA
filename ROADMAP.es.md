@@ -26,10 +26,11 @@ Corrige los hallazgos de la evaluación con modelo real. Es barata, se comprueba
 - [x] Especificación, perfil y regresiones (`evaluations/phase7/`) actualizados a la vez; entrada `0.1.0-rc.3` en el changelog.
 
 ### Fase 8 — Contexto, dependencias y CI
-- [ ] **`explorer`:** subagente de solo lectura que entrega al Tech Lead un mapa de contexto (stack, versiones, archivos afectados, tests, baseline, riesgos) antes de delegar, para que los demás roles no tengan que redescubrirlo.
-- [ ] **Skill `dependency-review`:** manifiestos, lockfiles, licencias y justificación de cada dependencia nueva, con el flujo de aprobación y espera (cubre el E05 pendiente).
-- [ ] **Skill `ci-build`:** pipelines, scripts de build, caché, secretos en CI y reproducibilidad, sin añadir más roles.
-- [ ] Instalador, paquete y tests actualizados para los archivos nuevos; casos nuevos E25+ en [EVALUATIONS.md](EVALUATIONS.es.md).
+- [x] **`explorer`:** subagente de solo lectura que entrega al Tech Lead un mapa de contexto (stack, versiones, archivos afectados, tests, baseline, riesgos) antes de delegar, para que los demás roles no tengan que redescubrirlo.
+- [x] **Skill `dependency-review`:** manifiestos, lockfiles, licencias y justificación de cada dependencia nueva, con el flujo de aprobación y espera (cubre el E05 pendiente).
+- [x] **Skill `ci-build`:** pipelines, scripts de build, caché, secretos en CI y reproducibilidad, sin añadir más roles.
+- [x] Instalador, paquete y tests actualizados para los archivos nuevos; casos nuevos E25+ en [EVALUATIONS.md](EVALUATIONS.es.md).
+- Pendiente para cerrar la fase: ensayos con modelo real de E25–E28 y la comparación de E20 con el Tech Lead de `0.1.0-rc.3` (véase la [Fase 8](evaluations/phase8/README.es.md)). Las regresiones deterministas ya pasan.
 
 ### Fase 9 — Documentación y revisión de UI
 - [ ] **`documentarian`:** mantiene una wiki Markdown versionable del proyecto cuando un cambio revisado afecta a arquitectura, contratos, decisiones o guías; solo puede escribir dentro de la wiki y nunca altera el veredicto técnico.

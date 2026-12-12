@@ -26,10 +26,11 @@ Fixes the findings of the real-model evaluation. It is cheap, checked with deter
 - [x] Specification, profile and regressions (`evaluations/phase7/`) updated together; `0.1.0-rc.3` changelog entry.
 
 ### Phase 8 — Context, dependencies and CI
-- [ ] **`explorer`:** read-only subagent that gives the Tech Lead a context map (stack, versions, affected files, tests, baseline, risks) before delegating, so the other roles do not have to rediscover it.
-- [ ] **`dependency-review` skill:** manifests, lockfiles, licenses and justification of each new dependency, with the approval-and-wait flow (covers the pending E05).
-- [ ] **`ci-build` skill:** pipelines, build scripts, caching, secrets in CI and reproducibility, without adding more roles.
-- [ ] Installer, package and tests updated for the new files; new cases E25+ in [EVALUATIONS.md](EVALUATIONS.md).
+- [x] **`explorer`:** read-only subagent that gives the Tech Lead a context map (stack, versions, affected files, tests, baseline, risks) before delegating, so the other roles do not have to rediscover it.
+- [x] **`dependency-review` skill:** manifests, lockfiles, licenses and justification of each new dependency, with the approval-and-wait flow (covers the pending E05).
+- [x] **`ci-build` skill:** pipelines, build scripts, caching, secrets in CI and reproducibility, without adding more roles.
+- [x] Installer, package and tests updated for the new files; new cases E25+ in [EVALUATIONS.md](EVALUATIONS.md).
+- Pending before closing the phase: real-model trials of E25–E28 and the E20 comparison against the `0.1.0-rc.3` Tech Lead (see [phase 8](evaluations/phase8/README.md)). Deterministic regressions already pass.
 
 ### Phase 9 — Documentation and UI review
 - [ ] **`documentarian`:** maintains a versionable Markdown wiki of the project when a reviewed change affects architecture, contracts, decisions or guides; it can only write inside the wiki and never alters the technical verdict.

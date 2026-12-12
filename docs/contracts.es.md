@@ -9,8 +9,27 @@ Usar los siguientes campos como plantilla. La [Constitución](../CONSTITUTION.es
 - **Tarea:** ID, rol responsable, objetivo y baseline exacto (checkout, cambios previos y estado de pruebas).
 - **Alcance:** rutas de escritura autorizadas, exclusiones y propietario único por conjunto de archivos. Indicar explícitamente si es de solo lectura.
 - **Restricciones:** IDs de reglas aplicables, referencias, dependencias, aprobaciones concedidas y condiciones de escalado.
+- **Contexto:** el mapa de contexto del Explorer, si existe, pasado tal cual (`context_map`). Los destinatarios lo reutilizan y verifican solo los hechos de los que depende su tarea.
 - **Aceptación:** criterios con identificador, resultado esperado y método de verificación.
 - **Respuesta:** estado (`completed`, `failed`, `blocked` o `partial`), cambios, decisiones, evidencia por criterio, desviaciones y trabajo pendiente. `completed` no equivale a `PASS`.
+
+### Mapa de contexto
+
+El Explorer responde al Tech Lead con este mapa. No es un veredicto: la primera línea es `CONTEXT MAP` y nunca empieza por `PASS`, `FAIL`, `BLOCKED` ni `INCONCLUSIVE`. El Explorer es de solo lectura, así que el estado del checkout lo aporta el Tech Lead y un comando que identificó se informa como no ejecutado.
+
+```
+CONTEXT MAP
+SCOPE: <pregunta y rutas inspeccionadas>
+CHECKOUT: <estado aportado por el Tech Lead, o no observado>
+STACK: <componente; versiones declaradas / resueltas / observadas, cada una con su fuente>
+AFFECTED FILES: <ruta - motivo>
+TESTS: <ubicación de tests y framework>
+BASELINE COMMAND: <comando - fuente - identificado, no ejecutado>
+BUILD AND CI: <scripts y pipelines>
+DEPENDENCIES: <manifiestos, lockfiles, licencia>
+RISKS: <riesgo - evidencia - especialista sugerido, o none>
+UNKNOWNS: <lo que no pudo determinarse>
+```
 
 ## Revisión independiente
 

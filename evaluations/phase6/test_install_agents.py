@@ -86,7 +86,7 @@ class AgentSelectionTest(unittest.TestCase):
         self.run_cli("install", "--agents", "claude-code", "--yes")
         agents = self.target / ".claude/agents"
         names = sorted(path.stem for path in agents.glob("*.md"))
-        self.assertEqual(len(names), 7)
+        self.assertEqual(len(names), 8)
         for path in agents.glob("*.md"):
             head = re.fullmatch(r"---\n(.*?)\n---\n.*", path.read_text(), re.S).group(1)
             self.assertIn(f"name: {path.stem}", head)
@@ -98,6 +98,9 @@ class AgentSelectionTest(unittest.TestCase):
                 self.assertIn("Edit", tools)
             else:
                 self.assertNotRegex(tools, r"Edit|Write|Bash")
+        explorer = (agents / "desatranquia-explorer.md").read_text()
+        self.assertIn("tools: Read, Grep, Glob\n", explorer)
+        self.assertIn("  - desatranquia-technology-discovery", explorer)
         self.assertIn("`tests/*`", (agents / "desatranquia-test-engineer.md").read_text())
         settings = json.loads((self.target / ".claude/settings.json").read_text())
         self.assertEqual(settings["agent"], "desatranquia-tech-lead")

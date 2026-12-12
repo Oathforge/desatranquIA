@@ -2,7 +2,7 @@
 # desatranquIA: downloadable installer for the local (per-project) profile.
 #
 # Recommended use: download, read, then run.
-#   curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.3/install.sh
+#   curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.4/install.sh
 #   less install.sh
 #   sh install.sh
 #
@@ -11,7 +11,7 @@
 # packaged scripts/install-local.py. It never uses sudo and never installs third-party tools.
 set -eu
 
-DESATRANQUIA_VERSION="v0.1.0-rc.3"
+DESATRANQUIA_VERSION="v0.1.0-rc.4"
 REPO_URL="${DESATRANQUIA_REPO_URL:-https://github.com/Oathforge/desatranquIA}"
 
 banner() {
@@ -35,7 +35,7 @@ in a terminal, it opens a wizard: it asks for the project and the agents, shows 
 asks for confirmation. Without a terminal it requires --target and --dry-run or --yes.
 
 Origin (default: the pinned version $DESATRANQUIA_VERSION):
-  --version TAG     tagged version (e.g. v0.1.0-rc.3)
+  --version TAG     tagged version (e.g. v0.1.0-rc.4)
   --channel main    development channel: resolves a single commit of main (requires git)
   --commit SHA      a specific commit of the repository (requires git)
   --package FILE    local package already downloaded; requires FILE.sha256 next to it

@@ -72,7 +72,7 @@ aprobaciones limitadas, y contrasta el veredicto con roles, salidas y cambios.
 python3 -Bu evaluations/phase3/verify.py
 ```
 
-El verificador comprueba el descubrimiento de los siete roles prefijados y
+El verificador comprueba el descubrimiento de los ocho roles prefijados y
 ensaya cuatro casos: un snapshot con riesgos múltiples, una errata trivial,
 dos controles sin los defectos esperados y un bloqueo tras tres correcciones
 fallidas. Los especialistas usan `read`, `glob`, `grep` y sus skills
@@ -96,7 +96,7 @@ límite lo aplica el Tech Lead mediante sus instrucciones, no OpenCode.
 El perfil base permite al Developer cargar los procedimientos compartidos
 `desatranquia-technology-discovery`, `desatranquia-feature-development` y
 `desatranquia-refactoring`. El flujo sigue [WORKFLOWS.md](../WORKFLOWS.es.md)
-y la [Constitución](../CONSTITUTION.es.md). Los siete roles son comunes a
+y la [Constitución](../CONSTITUTION.es.md). Los ocho roles son comunes a
 todos los stacks. Un perfil tecnológico opcional consiste en una selección
 de skills, sus criterios de activación y concesiones por rol.
 

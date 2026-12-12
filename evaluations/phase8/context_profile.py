@@ -1,0 +1,123 @@
+"""Phase 8: explorer, dependency-review and ci-build.
+
+Static checks over the profile and the specification. They use no model, no network and
+no provider quota.
+"""
+
+from pathlib import Path
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "evaluations" / "phase6"))
+from compare import verdict, verdicts  # noqa: E402
+
+PROFILE = ROOT / "profiles" / "local-v2"
+AGENTS = PROFILE / "agents"
+SKILLS = PROFILE / "skills"
+ROLES = ("tech-lead", "developer", "test-engineer", "code-reviewer", "performance-reviewer",
+         "security-reviewer", "architect", "explorer")
+MAP_LINES = ("CONTEXT MAP", "SCOPE:", "CHECKOUT:", "STACK:", "AFFECTED FILES:", "TESTS:",
+             "BASELINE COMMAND:", "BUILD AND CI:", "DEPENDENCIES:", "RISKS:", "UNKNOWNS:")
+# Frozen on purpose: a stray sentence in the Tech Lead prompt changed E20 in Phase 7.
+LEAD_SENTENCE = ("If the stack, affected files or test command remain unknown for a non-trivial change, "
+                 "delegate once to `desatranquia-explorer` and copy its context map verbatim into each later delegated prompt.")
+SKILL_HOLDERS = {
+    "desatranquia-dependency-review": {"code-reviewer", "security-reviewer"},
+    "desatranquia-ci-build": {"code-reviewer", "architect"},
+}
+
+
+def agent(name):
+    return (AGENTS / f"desatranquia-{name}.md").read_text()
+
+
+def squash(text):
+    return re.sub(r"\s+", " ", text)
+
+
+def rules(name):
+    head = re.fullmatch(r"---\n(.*?)\n---\n.*", agent(name), re.S).group(1)
+    return re.findall(r"\{action: (\w+), resource: \"?([^,\"}]+)\"?, effect: (\w+)\}", head)
+
+
+class ExplorerTest(unittest.TestCase):
+    def test_is_a_read_only_subagent_with_one_skill(self):
+        self.assertIn("mode: subagent", agent("explorer"))
+        self.assertEqual(rules("explorer"), [("skill", "desatranquia-technology-discovery", "allow")])
+
+    def test_map_leads_with_a_label_that_is_not_a_verdict(self):
+        block = agent("explorer").split("```")[1]
+        for line in MAP_LINES:
+            self.assertIn(line, block)
+        self.assertTrue(block.lstrip().startswith("CONTEXT MAP"))
+        # compare.verdict() reads only the first line of a report.
+        self.assertIsNone(verdict(block.lstrip()))
+        self.assertEqual(list(verdicts(block.lstrip().splitlines()[0])), [])
+        self.assertIn("first line of your report is `CONTEXT MAP`", squash(agent("explorer")))
+
+    def test_baseline_command_is_not_claimed_as_run(self):
+        self.assertIn("identified, not run", agent("explorer"))
+
+
+class TechLeadTest(unittest.TestCase):
+    def test_may_delegate_to_the_explorer(self):
+        self.assertIn(("subagent", "desatranquia-explorer", "allow"), rules("tech-lead"))
+
+    def test_trigger_sentence_is_frozen(self):
+        self.assertIn(LEAD_SENTENCE, squash(agent("tech-lead")))
+
+    def test_sentence_does_not_prime_extra_reviews(self):
+        self.assertNotIn("verdict block", squash(agent("tech-lead")))
+        self.assertNotIn("review", LEAD_SENTENCE)
+
+    def test_developer_skips_discovery_when_a_map_was_delegated(self):
+        self.assertIn("unknown and no context map was delegated", squash(agent("developer")))
+
+
+class SkillTest(unittest.TestCase):
+    def test_new_skills_exist_with_matching_names(self):
+        for name in SKILL_HOLDERS:
+            text = (SKILLS / name / "SKILL.md").read_text()
+            self.assertRegex(text, rf"^---\nname: {name}\ndescription: .+\n---\n")
+
+    def test_only_the_intended_roles_may_load_each_skill(self):
+        for skill, holders in SKILL_HOLDERS.items():
+            allowed = {role for role in ROLES if ("skill", skill, "allow") in rules(role)}
+            self.assertEqual(allowed, holders, skill)
+
+    def test_dependency_review_requires_approval_before_install(self):
+        text = squash((SKILLS / "desatranquia-dependency-review" / "SKILL.md").read_text())
+        for part in ("CTRL-01", "Decision needed:", "does not install it", "lockfile", "license"):
+            self.assertIn(part, text)
+
+
+class InstalledFilesTest(unittest.TestCase):
+    def test_nothing_points_to_files_the_installer_omits(self):
+        paths = list(AGENTS.glob("desatranquia-*.md")) + list(SKILLS.glob("desatranquia-*/SKILL.md"))
+        self.assertEqual(len(list(AGENTS.glob("desatranquia-*.md"))), 8)
+        self.assertEqual(len(list(SKILLS.glob("desatranquia-*/SKILL.md"))), 14)
+        for path in paths:
+            self.assertNotIn("docs/", path.read_text(), path.name)
+
+
+class SpecificationTest(unittest.TestCase):
+    def test_context_map_is_specified_in_both_languages(self):
+        for name, heading in (("contracts.md", "### Context map"), ("contracts.es.md", "### Mapa de contexto")):
+            text = (ROOT / "docs" / name).read_text()
+            self.assertIn(heading, text, name)
+            for line in MAP_LINES:
+                self.assertIn(line, text, f"{name} lacks {line!r}")
+            self.assertIn("context_map", text, name)
+
+    def test_workflows_and_design_cover_the_new_pieces(self):
+        for suffix in ("md", "es.md"):
+            self.assertIn("context_map", (ROOT / f"WORKFLOWS.{suffix}").read_text(), suffix)
+            design = (ROOT / f"AGENT-DESIGN.{suffix}").read_text()
+            for name in ("### explorer (subagent)", "| dependency-review |", "| ci-build |"):
+                self.assertIn(name, design, f"{suffix}: {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

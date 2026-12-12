@@ -36,10 +36,18 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 
 - Entrada: petición del usuario, estado del repositorio y reglas aplicables.
 - Inspeccionar stack, versiones, instrucciones locales, diff inicial y herramientas. Clasificar riesgo; definir criterios medibles, plan y alcance. Aclarar incertidumbres materiales.
+- Si el stack, los archivos afectados o el comando de tests siguen sin conocerse en un cambio no trivial, pedir una vez al explorer y pasar su mapa de contexto en cada delegación posterior.
 - Delegar solo a roles permitidos; secuenciar dependencias; hasta tres tareas simultáneas si el runtime lo soporta. Asignar un propietario por conjunto de archivos.
 - No escribir código de producción; puede mantener planificación mediante mecanismos controlados. Leer diffs, ejecutar verificaciones autorizadas y consolidar resultados.
 - Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa. Todo `BLOCKED` indica la `Decision needed:` (pregunta, opciones, consecuencia). Llevar un registro de delegaciones `(rol, tarea, snapshot)` y no repetir una delegación sobre el mismo snapshot sin justificarlo.
 - Salida: informe de entrega o bloqueo con criterios, evidencias, cambios, hallazgos, desviaciones y acciones pendientes, en el idioma de la petición del usuario; las etiquetas de veredicto, los IDs de reglas y los contratos se mantienen en inglés.
+
+### explorer (subagent)
+
+- Solo lectura: sin edición, sin shell y sin delegación. Solo lee archivos y carga `technology-discovery`.
+- Lo invoca el Tech Lead cuando falta contexto, antes de delegar. Responde una pregunta sobre el checkout y no emite veredicto.
+- Establecer stack, versiones declaradas/resueltas/observadas con sus fuentes, archivos afectados, ubicación de tests, comando de baseline, scripts de build y CI, dependencias y riesgos. Etiquetar lo que no pudo verificar; un comando identificado pero no ejecutado se informa como tal (TEST-07).
+- Salida: un mapa de contexto que abre con la línea `CONTEXT MAP` (definido en [contratos](docs/contracts.es.md#mapa-de-contexto) y escrito en línea en el agente, porque `docs/` no se instala en los proyectos). El Tech Lead pasa el mapa en el contrato de delegación para que los demás roles no redescubran el contexto.
 
 ### architect (subagent)
 
@@ -85,12 +93,12 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 
 ## Permisos y defensa en profundidad
 
-| Capacidad | Tech Lead | Developer | Test Engineer | Architect / Reviewers |
+| Capacidad | Tech Lead | Developer | Test Engineer | Explorer / Architect / Reviewers |
 |---|---|---|---|---|
 | Lectura del proyecto | Sí | Sí | Sí | Sí |
 | Edición de producción | No | Dentro del alcance | No | No |
 | Edición de tests | No | Según tarea | Dentro del alcance | No |
-| Shell | Verificación autorizada | Comandos aprobados | Comandos aprobados | Lectura/verificación mínima según rol |
+| Shell | Verificación autorizada | Comandos aprobados | Comandos aprobados | Lectura/verificación mínima según rol (ninguna para el Explorer) |
 | Delegación | Lista explícita | No | No | No |
 | Nuevas dependencias | Pedir aprobación | Pedir aprobación | Pedir aprobación | Proponer |
 | Push | No | No | No | No |
@@ -136,6 +144,8 @@ Una skill es un procedimiento o conocimiento reutilizable, no un agente ni un nu
 | code-review | Rúbrica, severidad y reporte estructurado |
 | security-review | Trust boundaries, amenazas y mitigaciones |
 | technology-discovery | Detectar manifiestos, versiones, convenciones y herramientas |
+| dependency-review | Manifiestos, lockfiles, licencias, justificación de cada dependencia nueva y aprobar-y-esperar antes de instalar (Code Reviewer, Security Reviewer) |
+| ci-build | Pipelines, scripts de build, caché, secretos en CI y reproducibilidad (Code Reviewer, Architect) |
 
 Reutilizar skills técnicas instaladas o públicas revisadas antes de escribir una propia. Un perfil tecnológico opcional solo selecciona skills y sus criterios de activación; los roles y la Constitución siguen siendo comunes. Detectar versiones reales; no inventar APIs ni exigir herramientas no instaladas. Consultar [la guía de selección y comprobación del piloto](docs/local-pilot.es.md#skills-multidisciplinares-fase-4). No cargar todas en cada tarea.
 
