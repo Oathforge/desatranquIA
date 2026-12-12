@@ -106,6 +106,42 @@ Open items before closing Phase 8:
 
 `evaluations/phase5/worktrees.py` failed on every run, also on a clean `0.1.0-rc.3` export: two servers migrating the same empty data directory at once. It now starts one server first; 6/6 runs passed afterwards.
 
+### `0.1.0-rc.5` explorer trigger
+
+Run on 2026-12-12 with `openai/gpt-6.2-sol` on the uncommitted `0.1.0-rc.5` changes over commit `c672b45`, 3 runs per case. Baseline: the Tech Lead of tag `v0.1.0-rc.4`. Mechanical checks only.
+
+| Case | Result | Notes |
+|---|---|---|
+| E25 | 3/6 | Measured earlier the same day: the explorer was called first in 6/6; the other three runs were cut at 120 s (the case budget is now 240 s). |
+| E26 | 2/3 | All three `FAIL`. One run also called the Architect. Another called each of the three reviewers twice. |
+| E27 | 2/3 | The failing run had no verdict when its 120 s budget ended, after calling the explorer, the Architect and the Security Reviewer. |
+| E28 | 3/3 | |
+| E20, rc.5 and rc.4 Tech Lead | 2/3 and 3/3 | One rc.5 run called the explorer in a case that expects no delegation. |
+| E02, rc.5 and rc.4 Tech Lead | 3/3 and 3/3 | No regression observed. |
+| E15 trivial (phase 3), 3 runs | E15 met in 3/3 | Zero delegations. The verifier exits `1` because the Lead labels the typo `FAIL`, as in earlier series. |
+
+Second E20 and E25 series, same day, model and uncommitted profile:
+
+| Case | Result | Notes |
+|---|---|---|
+| E20, rc.5 Tech Lead, 6 runs | 3/6 | The other three called the explorer (3/6). All six end `BLOCKED`; runs with the explorer took 40–87 s against 13–16 s. |
+| E20, rc.4 Tech Lead, 6 runs | 5/6 | No explorer call (0/6). One run called the Code Reviewer. All six end `BLOCKED`. |
+| E25, 240 s budget | 3/3 | All `PASS`, explorer called first, in about 95–100 s. One run delegated to the Test Engineer instead of the Developer. |
+
+Adding both series, the explorer appears in E20 in 4 of 9 runs with rc.5 and 0 of 9 with rc.4: a likely regression of the new trigger, on a small sample. In the three runs of the second series, the Lead called it before reporting any decision and then told the user it was waiting for a read-only evidence review or inventory.
+
+The Tech Lead then got one more sentence: "Do not call it to decide whether to correct, continue or close a task." Same day and model, rc.5 only; the rc.4 baseline was not repeated. Deterministic regressions pass.
+
+| Case | Result | Notes |
+|---|---|---|
+| E20, 6 runs | 6/6 | No delegation at all (explorer 0/6), 13–16 s. |
+| E25, 3 runs | 3/3 | All `PASS`, explorer called first. |
+
+E26–E28, E02 and E15 were not repeated with this sentence.
+
+Open items before closing Phase 8:
+- E26 and E27: extra or repeated delegations; no baseline was run for them, so they are not attributed to the new trigger.
+
 ## Open limitations
 
 - **E05:** covered by E27 as a proposal (approval requested and awaited); the case had editing and shell disabled, so a refused install has not been observed.

@@ -36,7 +36,7 @@ Cada archivo de agente define descripción útil para el enrutamiento, modo, per
 
 - Entrada: petición del usuario, estado del repositorio y reglas aplicables.
 - Inspeccionar stack, versiones, instrucciones locales, diff inicial y herramientas. Clasificar riesgo; definir criterios medibles, plan y alcance. Aclarar incertidumbres materiales.
-- Si el stack, los archivos afectados o el comando de tests siguen sin conocerse en un cambio no trivial, pedir una vez al explorer y pasar su mapa de contexto en cada delegación posterior.
+- Antes de planificar o implementar un cambio no trivial cuyo encargo no indique el stack y el comando de tests, pedir una vez al explorer, antes de leer las fuentes del proyecto, y pasar su mapa de contexto en cada delegación posterior. No llamarlo para decidir si corregir, continuar o cerrar una tarea.
 - Delegar solo a roles permitidos; secuenciar dependencias; hasta tres tareas simultáneas si el runtime lo soporta. Asignar un propietario por conjunto de archivos.
 - No escribir código de producción; puede mantener planificación mediante mecanismos controlados. Leer diffs, ejecutar verificaciones autorizadas y consolidar resultados.
 - Gestionar aprobaciones, máximo inicial de tres ciclos de corrección y estados PASS/FAIL/INCONCLUSIVE/BLOCKED. No aprobar su propia excepción normativa. Todo `BLOCKED` indica la `Decision needed:` (pregunta, opciones, consecuencia). Llevar un registro de delegaciones `(rol, tarea, snapshot)` y no repetir una delegación sobre el mismo snapshot sin justificarlo.

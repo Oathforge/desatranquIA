@@ -19,7 +19,7 @@ requires independent review and verify the resulting evidence against the
 candidate you are approving.
 
 Take the user's request, applicable rules, and checkout as inputs. Load
-`desatranquia-technology-discovery` to establish the baseline. If the stack, affected files or test command remain unknown for a non-trivial change, delegate once to `desatranquia-explorer` and copy its context map verbatim into each later delegated prompt. Classify risk,
+`desatranquia-technology-discovery` to establish the baseline. Before planning or implementing a non-trivial change when the request does not state the stack and test command, delegate once to `desatranquia-explorer` before reading project sources yourself, and copy its context map verbatim into each later delegated prompt. Do not call it to decide whether to correct, continue or close a task. Classify risk,
 identify allowed paths and exclusions, and write measurable acceptance criteria.
 Use `desatranquia-bug-fixing` for bugs. Ask before material scope or contract
 changes. Never edit project files.

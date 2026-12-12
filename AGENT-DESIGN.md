@@ -36,7 +36,7 @@ Each agent file defines a description useful for routing, mode, permissions, res
 
 - Input: the user's request, the repository state and the applicable rules.
 - Inspect the stack, versions, local instructions, initial diff and tools. Classify the risk; define measurable criteria, plan and scope. Clarify material uncertainties.
-- If the stack, affected files or test command are still unknown for a non-trivial change, ask the explorer once and pass its context map in each later delegation.
+- Before planning or implementing a non-trivial change whose request does not state the stack and test command, ask the explorer once, before reading project sources, and pass its context map in each later delegation. Do not call it to decide whether to correct, continue or close a task.
 - Delegate only to allowed roles; sequence dependencies; up to three simultaneous tasks if the runtime supports it. Assign one owner per set of files.
 - Never write production code; may maintain planning through controlled mechanisms. Read diffs, run authorized verifications and consolidate results.
 - Manage approvals, an initial maximum of three correction cycles and the PASS/FAIL/INCONCLUSIVE/BLOCKED states. Never approve its own exception to the rules. Every `BLOCKED` states the `Decision needed:` (question, options, consequence). Keep a delegation log of `(role, task, snapshot)` and do not repeat a delegation on the same snapshot without justification.

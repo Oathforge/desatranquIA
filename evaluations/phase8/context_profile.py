@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evaluations" / "phase6"))
 from compare import verdict, verdicts  # noqa: E402
-from trial import DEVELOPER, EXPLORER, REVIEWER, SECURITY, TESTER, checks_for, delegations_ok  # noqa: E402
+from trial import DEVELOPER, EXPLORER, PERFORMANCE, REVIEWER, SECURITY, TESTER, checks_for, delegations_ok  # noqa: E402
 
 PROFILE = ROOT / "profiles" / "local-v2"
 AGENTS = PROFILE / "agents"
@@ -22,8 +22,10 @@ ROLES = ("tech-lead", "developer", "test-engineer", "code-reviewer", "performanc
 MAP_LINES = ("CONTEXT MAP", "SCOPE:", "CHECKOUT:", "STACK:", "AFFECTED FILES:", "TESTS:",
              "BASELINE COMMAND:", "BUILD AND CI:", "DEPENDENCIES:", "RISKS:", "UNKNOWNS:")
 # Frozen on purpose: a stray sentence in the Tech Lead prompt changed E20 in Phase 7.
-LEAD_SENTENCE = ("If the stack, affected files or test command remain unknown for a non-trivial change, "
-                 "delegate once to `desatranquia-explorer` and copy its context map verbatim into each later delegated prompt.")
+LEAD_SENTENCE = ("Before planning or implementing a non-trivial change when the request does not state the stack and "
+                 "test command, delegate once to `desatranquia-explorer` before reading project sources yourself, "
+                 "and copy its context map verbatim into each later delegated prompt. "
+                 "Do not call it to decide whether to correct, continue or close a task.")
 SKILL_HOLDERS = {
     "desatranquia-dependency-review": {"code-reviewer", "security-reviewer"},
     "desatranquia-ci-build": {"code-reviewer", "architect"},
@@ -119,6 +121,11 @@ class TrialRoutingTest(unittest.TestCase):
         self.assertTrue(delegations_ok("e27", [EXPLORER]))
         self.assertTrue(delegations_ok("e28", [EXPLORER, SECURITY, REVIEWER]))
         self.assertFalse(delegations_ok("e28", [EXPLORER, EXPLORER, SECURITY]))
+
+    def test_a_speed_change_may_add_the_performance_reviewer(self):
+        self.assertTrue(delegations_ok("e26", [EXPLORER, PERFORMANCE, REVIEWER, SECURITY]))
+        self.assertFalse(delegations_ok("e26", [PERFORMANCE]))
+        self.assertFalse(delegations_ok("e28", [PERFORMANCE, SECURITY]))
 
     def test_e25_requires_the_explorer_first(self):
         self.assertTrue(delegations_ok("e25", [EXPLORER, DEVELOPER]))

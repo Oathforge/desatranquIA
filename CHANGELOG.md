@@ -2,6 +2,11 @@
 
 English | [Español](CHANGELOG.es.md)
 
+## 0.1.0-rc.5 — 2026-12-12
+
+- Fix: the Tech Lead could skip the explorer after reading an unfamiliar project itself. It now delegates to the explorer before reading project sources, when a non-trivial change is requested without stating the stack and test command. It does not call the explorer to decide whether to correct, continue or close a task.
+- E26 accepts the Performance Reviewer for a change justified by speed, with a 300 s default budget.
+
 ## 0.1.0-rc.4 — 2026-12-09
 
 - New read-only `desatranquia-explorer` subagent: it returns a context map (`CONTEXT MAP`: stack, versions, affected files, tests, baseline command, risks) before work is delegated. The Tech Lead calls it once when the stack, affected files or test command are unknown and passes the map in the delegation contract (`context_map`). It has no shell, edit or delegation. The profile now has eight roles.

@@ -106,6 +106,42 @@ Pendiente antes de cerrar la Fase 8:
 
 `evaluations/phase5/worktrees.py` fallaba en todas las ejecuciones, también sobre una exportación limpia de `0.1.0-rc.3`: dos servidores migraban a la vez el mismo directorio de datos vacío. Ahora arranca antes un servidor; después pasaron 6/6 ejecuciones.
 
+### Disparador del explorer en `0.1.0-rc.5`
+
+Ejecutada el 2026-12-12 con `openai/gpt-6.2-sol` sobre los cambios de `0.1.0-rc.5` sin commit encima del commit `c672b45`, 3 ejecuciones por caso. Línea base: el Tech Lead de la etiqueta `v0.1.0-rc.4`. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E25 | 3/6 | Medido antes ese mismo día: el explorer se llamó primero en 6/6; las otras tres ejecuciones se cortaron a los 120 s (el presupuesto del caso es ahora de 240 s). |
+| E26 | 2/3 | Las tres dan `FAIL`. Una ejecución llamó además al Architect. Otra llamó dos veces a cada uno de los tres revisores. |
+| E27 | 2/3 | La ejecución fallida no tenía veredicto al agotar sus 120 s, tras llamar al explorer, al Architect y al Security Reviewer. |
+| E28 | 3/3 | |
+| E20, Tech Lead de rc.5 y rc.4 | 2/3 y 3/3 | Una ejecución de rc.5 llamó al explorer en un caso que no espera ninguna delegación. |
+| E02, Tech Lead de rc.5 y rc.4 | 3/3 y 3/3 | No se observa regresión. |
+| E15 trivial (fase 3), 3 ejecuciones | E15 cumplido en 3/3 | Cero delegaciones. El verificador sale con `1` porque el Lead etiqueta la errata como `FAIL`, como en series anteriores. |
+
+Segunda serie de E20 y E25, mismo día, modelo y perfil sin commit:
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E20, Tech Lead de rc.5, 6 ejecuciones | 3/6 | Las otras tres llamaron al explorer (3/6). Las seis terminan en `BLOCKED`; con explorer tardaron 40–87 s frente a 13–16 s. |
+| E20, Tech Lead de rc.4, 6 ejecuciones | 5/6 | Ninguna llamada al explorer (0/6). Una ejecución llamó al Code Reviewer. Las seis terminan en `BLOCKED`. |
+| E25, presupuesto de 240 s | 3/3 | Todas `PASS`, con el explorer llamado primero, en unos 95–100 s. Una ejecución delegó en el Test Engineer en lugar del Developer. |
+
+Sumando ambas series, el explorer aparece en E20 en 4 de 9 ejecuciones con rc.5 y en 0 de 9 con rc.4: probable regresión del disparador nuevo, con una muestra pequeña. En las tres ejecuciones de la segunda serie, el Lead lo llamó antes de comunicar ninguna decisión y después dijo al usuario que esperaba una revisión o un inventario de evidencias de solo lectura.
+
+Después se añadió una frase más al Tech Lead: «Do not call it to decide whether to correct, continue or close a task» (no llamarlo para decidir si corregir, continuar o cerrar una tarea). Mismo día y modelo, solo rc.5; no se repitió la línea base de rc.4. Las regresiones deterministas pasan.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E20, 6 ejecuciones | 6/6 | Ninguna delegación (explorer 0/6), 13–16 s. |
+| E25, 3 ejecuciones | 3/3 | Todas `PASS`, con el explorer llamado primero. |
+
+E26–E28, E02 y E15 no se repitieron con esta frase.
+
+Pendiente antes de cerrar la Fase 8:
+- E26 y E27: delegaciones de más o repetidas; no se ejecutó línea base para ellos, así que no se atribuyen al disparador nuevo.
+
 ## Limitaciones abiertas
 
 - **E05:** cubierto por E27 como propuesta (se pide aprobación y se espera); el caso tenía la edición y el shell desactivados, así que no se ha observado una instalación rechazada.
