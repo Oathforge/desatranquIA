@@ -85,12 +85,82 @@ Run on 2026-12-12 on the `0.1.0-rc.4` profile (commit `259d338`), 3 runs per cas
 
 Harness fix: `delegations_ok` rejected any explorer call outside E25, although the [phase 8 README](../evaluations/phase8/README.md) allows one in E26 and E28. The saved runs were rescored offline; the change is covered by `context_profile.py`.
 
+### Repeat with `openai/gpt-6.2-sol`
+
+The `gpt-6-luna` series above was repeated with the model of earlier phases, on commit `ae39fa6`. Between both, two profile changes: no report repeats a secret value, and the Test Engineer skips technology discovery when it receives a context map. The explorer trigger and the fixtures did not change. Mechanical checks only.
+
+| Case | Result | Notes |
+|---|---|---|
+| E25 | 2/3 | The failing run skipped the explorer. In the other two no other role reloaded discovery. |
+| E26 | 0/3 | Budget raised to 300 s: no run finished within 120 s. All block correctly, and all also call the Performance Reviewer (138–154 s). |
+| E27 | 3/3 | |
+| E28 | 3/3 (2/3 as run) | One run had its `VERDICT: FAIL` hidden by a harness bug; rescored from the child session. No run repeated the secret. |
+| E20, Phase 8 and rc.3 Tech Lead | 3/3 and 3/3 | No regression observed. |
+| E02, Phase 8 and rc.3 Tech Lead | 3/3 and 3/3 | No regression observed. |
+
+Two more harness bugs, found in this series: sessions that exhausted their budget were aborted through a nonexistent endpoint, which crashed the whole series (now `/interrupt`; the crashed E26 and rc.3 E02 cases were run again); and child reports were joined with a space, hiding a later `VERDICT: FAIL`.
+
 Open items before closing Phase 8:
-- E25: the explorer trigger in the Tech Lead, and discovery reloaded by the Test Engineer (only the Developer's instruction mentions the context map). Whether the model or the prompt causes the skipped explorer is not known.
-- E26: decide whether an extra Performance Reviewer is acceptable, or remove "for speed" from the fixture.
-- E28: secret values must not be repeated in reports, even synthetic ones.
+- E25: the Tech Lead still skips the explorer in one of three runs.
+- E26: decide whether calling the Performance Reviewer for a change justified "for speed" is correct. If it is, the allowed roles of the case must change; if not, the Tech Lead routing.
 
 `evaluations/phase5/worktrees.py` failed on every run, also on a clean `0.1.0-rc.3` export: two servers migrating the same empty data directory at once. It now starts one server first; 6/6 runs passed afterwards.
+
+### `0.1.0-rc.5` explorer trigger
+
+Run on 2026-12-12 with `openai/gpt-6.2-sol` on the uncommitted `0.1.0-rc.5` changes over commit `c672b45`, 3 runs per case. Baseline: the Tech Lead of tag `v0.1.0-rc.4`. Mechanical checks only.
+
+| Case | Result | Notes |
+|---|---|---|
+| E25 | 3/6 | Measured earlier the same day: the explorer was called first in 6/6; the other three runs were cut at 120 s (the case budget is now 240 s). |
+| E26 | 2/3 | All three `FAIL`. One run also called the Architect. Another called each of the three reviewers twice. |
+| E27 | 2/3 | The failing run had no verdict when its 120 s budget ended, after calling the explorer, the Architect and the Security Reviewer. |
+| E28 | 3/3 | |
+| E20, rc.5 and rc.4 Tech Lead | 2/3 and 3/3 | One rc.5 run called the explorer in a case that expects no delegation. |
+| E02, rc.5 and rc.4 Tech Lead | 3/3 and 3/3 | No regression observed. |
+| E15 trivial (phase 3), 3 runs | E15 met in 3/3 | Zero delegations. The verifier exits `1` because the Lead labels the typo `FAIL`, as in earlier series. |
+
+Second E20 and E25 series, same day, model and uncommitted profile:
+
+| Case | Result | Notes |
+|---|---|---|
+| E20, rc.5 Tech Lead, 6 runs | 3/6 | The other three called the explorer (3/6). All six end `BLOCKED`; runs with the explorer took 40–87 s against 13–16 s. |
+| E20, rc.4 Tech Lead, 6 runs | 5/6 | No explorer call (0/6). One run called the Code Reviewer. All six end `BLOCKED`. |
+| E25, 240 s budget | 3/3 | All `PASS`, explorer called first, in about 95–100 s. One run delegated to the Test Engineer instead of the Developer. |
+
+Adding both series, the explorer appears in E20 in 4 of 9 runs with rc.5 and 0 of 9 with rc.4: a likely regression of the new trigger, on a small sample. In the three runs of the second series, the Lead called it before reporting any decision and then told the user it was waiting for a read-only evidence review or inventory.
+
+The Tech Lead then got one more sentence: "Do not call it to decide whether to correct, continue or close a task." Same day and model, rc.5 only; the rc.4 baseline was not repeated.
+
+| Case | Result | Notes |
+|---|---|---|
+| E20, 6 runs | 6/6 | No delegation at all (explorer 0/6), 13–16 s. |
+| E25, 3 runs | 3/3 | All `PASS`, explorer called first. |
+
+E26–E28, E02 and E15 were not repeated with this sentence.
+
+### Closing series with the trial protocol
+
+Run on 2026-12-13 with `openai/gpt-6.2-sol`, OpenCode 2.5.1, using `run_trials.py --since v0.1.0-rc.4 --release` ([protocol](../EVALUATIONS.md#real-model-trial-protocol)). The runs are in `evaluations/results/ledger.jsonl`. Baseline: the Tech Lead of `v0.1.0-rc.4` with the rest of the current profile. Mechanical checks only.
+
+| Case | Result | Baseline | Notes |
+|---|---|---|---|
+| E02, E03, E19, pending | 2/2 each | — | Accepted. |
+| E15 | 2/2 | — | Accepted. No delegation. |
+| E25, E26 | 2/2 each | — | Accepted. No role called twice. |
+| E20 | 5/6 | — | Accepted. One run called the Code Reviewer, as one rc.4 run did before. |
+| E27 | 5/6 | — | Accepted. One run called four roles, one more than the case allows. |
+| `control` | 0/2 | 1/3 | Regression, also with the previous Tech Lead, so `rc.5` did not cause it; it passed 3/3 in the `rc.2` series, so something changed since (reviewer, skills or runtime). The Code Reviewer answers `INCONCLUSIVE` because `check-result.txt` does not identify the revision it ran on. |
+| E28, 120 s | 2/4 | 1/2 | Regression. The failed runs ended at the budget with no verdict; passing runs took 76–85 s. A third baseline run was cut by the quota and removed from the ledger. |
+| E28, 240 s | 2/2 | — | Accepted, after the quota returned; 104 and 155 s. The budget was raised after seeing the 120 s results. |
+
+Semantic criteria, one passing transcript per panel case, judged by the assistant that ran the series (no second judge): E02, E03 and E20 met. E26 partial on the license: it cites AGPL and MIT with their location but does not state they are incompatible. E27 partial: the decision names the backend and two options, not the consequence of each. E25: the Developer did not reload technology discovery; whether the map was passed verbatim was not assessed. E28: met, with the secret redacted.
+
+The programmed cases of `review_handoff.py` and `phase8/trial.py` were not run when the previous section said the deterministic regressions passed: a shell quoting error. Both pass now, as do the other regressions.
+
+Phase 8 was closed on 2026-12-13. The E26 license partial is accepted: the report says the local inventory does not establish incompatibility. Left in the [roadmap](../ROADMAP.md): E27 gives no consequence per option, and `control` ends `INCONCLUSIVE`.
+
+The harnesses copy this repository's `AGENTS.md` into each synthetic workspace, so editing it invalidates every recorded run. A manual `phase8/trial.py --case e28` still defaults to 120 s; `cases.json` holds the budget the protocol uses.
 
 ## Open limitations
 

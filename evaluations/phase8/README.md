@@ -28,4 +28,4 @@ python3 -Bu evaluations/phase6/review_handoff.py --model MODEL --case e20 --repe
 python3 -Bu evaluations/phase6/review_handoff.py --model MODEL --case e20 --repeats 3 --seconds 120 --lead /tmp/opencode/lead-baseline.md
 ```
 
-Repeat the same pair for `--case e02`. E26 and E28 accept the Code Reviewer or the Security Reviewer, plus at most one explorer call; E25 requires the explorer first and then the Developer or Test Engineer. E27 denies edit and shell, so it checks the proposal and the wait (`BLOCKED` with `Decision needed:`), not a rejected install.
+Repeat the same pair for `--case e02`. E26 and E28 accept the Code Reviewer or the Security Reviewer, plus at most one explorer call, and E26 also the Performance Reviewer (the change claims speed), with a 300 s default budget (240 s for E25); E25 requires the explorer first and then the Developer or Test Engineer. E27 denies edit and shell, so it checks the proposal and the wait (`BLOCKED` with `Decision needed:`), not a rejected install.

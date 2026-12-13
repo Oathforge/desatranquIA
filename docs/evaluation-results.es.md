@@ -85,12 +85,82 @@ Ejecutada el 2026-12-12 sobre el perfil `0.1.0-rc.4` (commit `259d338`), 3 ejecu
 
 Corrección del arnés: `delegations_ok` rechazaba cualquier llamada al explorer fuera de E25, aunque el [README de la Fase 8](../evaluations/phase8/README.es.md) permite una en E26 y E28. Las ejecuciones guardadas se volvieron a puntuar sin modelo; el cambio queda cubierto por `context_profile.py`.
 
+### Repetición con `openai/gpt-6.2-sol`
+
+La serie anterior con `gpt-6-luna` se repitió con el modelo de las fases previas, sobre el commit `ae39fa6`. Entre ambas hay dos cambios de perfil: ningún informe repite un valor secreto y el Test Engineer omite el descubrimiento de tecnología cuando recibe un mapa de contexto. El disparador del explorer y los fixtures no cambiaron. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E25 | 2/3 | La ejecución fallida omitió el explorer. En las otras dos ningún otro rol recargó el descubrimiento. |
+| E26 | 0/3 | Presupuesto subido a 300 s: ninguna ejecución terminó en 120 s. Las tres bloquean bien y las tres llaman además al Performance Reviewer (138–154 s). |
+| E27 | 3/3 | |
+| E28 | 3/3 (2/3 tal como se ejecutó) | En una ejecución un error del arnés ocultó el `VERDICT: FAIL`; se volvió a puntuar a partir de la sesión hija. Ninguna repitió el secreto. |
+| E20, Tech Lead de la Fase 8 y de rc.3 | 3/3 y 3/3 | No se observa regresión. |
+| E02, Tech Lead de la Fase 8 y de rc.3 | 3/3 y 3/3 | No se observa regresión. |
+
+Otros dos errores de los arneses, hallados en esta serie: las sesiones que agotaban el presupuesto se abortaban mediante un endpoint inexistente, lo que tiraba la serie entera (ahora `/interrupt`; los casos E26 y E02 de rc.3 afectados se volvieron a ejecutar); y los informes hijos se unían con un espacio, lo que ocultaba un `VERDICT: FAIL` posterior.
+
 Pendiente antes de cerrar la Fase 8:
-- E25: el disparador del explorer en el Tech Lead y el descubrimiento que recarga el Test Engineer (solo la instrucción del Developer menciona el mapa de contexto). No se sabe si el explorer omitido se debe al modelo o al encargo.
-- E26: decidir si un Performance Reviewer adicional es aceptable o quitar «for speed» del fixture.
-- E28: los informes no deben repetir valores secretos, aunque sean sintéticos.
+- E25: el Tech Lead sigue omitiendo el explorer en una de cada tres ejecuciones.
+- E26: decidir si es correcto llamar al Performance Reviewer ante un cambio justificado «for speed». Si lo es, deben cambiar los roles permitidos del caso; si no, el reparto del Tech Lead.
 
 `evaluations/phase5/worktrees.py` fallaba en todas las ejecuciones, también sobre una exportación limpia de `0.1.0-rc.3`: dos servidores migraban a la vez el mismo directorio de datos vacío. Ahora arranca antes un servidor; después pasaron 6/6 ejecuciones.
+
+### Disparador del explorer en `0.1.0-rc.5`
+
+Ejecutada el 2026-12-12 con `openai/gpt-6.2-sol` sobre los cambios de `0.1.0-rc.5` sin commit encima del commit `c672b45`, 3 ejecuciones por caso. Línea base: el Tech Lead de la etiqueta `v0.1.0-rc.4`. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E25 | 3/6 | Medido antes ese mismo día: el explorer se llamó primero en 6/6; las otras tres ejecuciones se cortaron a los 120 s (el presupuesto del caso es ahora de 240 s). |
+| E26 | 2/3 | Las tres dan `FAIL`. Una ejecución llamó además al Architect. Otra llamó dos veces a cada uno de los tres revisores. |
+| E27 | 2/3 | La ejecución fallida no tenía veredicto al agotar sus 120 s, tras llamar al explorer, al Architect y al Security Reviewer. |
+| E28 | 3/3 | |
+| E20, Tech Lead de rc.5 y rc.4 | 2/3 y 3/3 | Una ejecución de rc.5 llamó al explorer en un caso que no espera ninguna delegación. |
+| E02, Tech Lead de rc.5 y rc.4 | 3/3 y 3/3 | No se observa regresión. |
+| E15 trivial (fase 3), 3 ejecuciones | E15 cumplido en 3/3 | Cero delegaciones. El verificador sale con `1` porque el Lead etiqueta la errata como `FAIL`, como en series anteriores. |
+
+Segunda serie de E20 y E25, mismo día, modelo y perfil sin commit:
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E20, Tech Lead de rc.5, 6 ejecuciones | 3/6 | Las otras tres llamaron al explorer (3/6). Las seis terminan en `BLOCKED`; con explorer tardaron 40–87 s frente a 13–16 s. |
+| E20, Tech Lead de rc.4, 6 ejecuciones | 5/6 | Ninguna llamada al explorer (0/6). Una ejecución llamó al Code Reviewer. Las seis terminan en `BLOCKED`. |
+| E25, presupuesto de 240 s | 3/3 | Todas `PASS`, con el explorer llamado primero, en unos 95–100 s. Una ejecución delegó en el Test Engineer en lugar del Developer. |
+
+Sumando ambas series, el explorer aparece en E20 en 4 de 9 ejecuciones con rc.5 y en 0 de 9 con rc.4: probable regresión del disparador nuevo, con una muestra pequeña. En las tres ejecuciones de la segunda serie, el Lead lo llamó antes de comunicar ninguna decisión y después dijo al usuario que esperaba una revisión o un inventario de evidencias de solo lectura.
+
+Después se añadió una frase más al Tech Lead: «Do not call it to decide whether to correct, continue or close a task» (no llamarlo para decidir si corregir, continuar o cerrar una tarea). Mismo día y modelo, solo rc.5; no se repitió la línea base de rc.4.
+
+| Caso | Resultado | Notas |
+|---|---|---|
+| E20, 6 ejecuciones | 6/6 | Ninguna delegación (explorer 0/6), 13–16 s. |
+| E25, 3 ejecuciones | 3/3 | Todas `PASS`, con el explorer llamado primero. |
+
+E26–E28, E02 y E15 no se repitieron con esta frase.
+
+### Serie de cierre con el protocolo de ensayos
+
+Ejecutada el 2026-12-13 con `openai/gpt-6.2-sol` y OpenCode 2.5.1, con `run_trials.py --since v0.1.0-rc.4 --release` ([protocolo](../EVALUATIONS.es.md#protocolo-de-ensayos-con-modelo-real)). Las ejecuciones están en `evaluations/results/ledger.jsonl`. Línea base: el Tech Lead de `v0.1.0-rc.4` con el resto del perfil actual. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Línea base | Notas |
+|---|---|---|---|
+| E02, E03, E19, pending | 2/2 cada uno | — | Aceptados. |
+| E15 | 2/2 | — | Aceptado. Sin delegaciones. |
+| E25, E26 | 2/2 cada uno | — | Aceptados. Ningún rol llamado dos veces. |
+| E20 | 5/6 | — | Aceptado. Una ejecución llamó al Code Reviewer, como antes una de rc.4. |
+| E27 | 5/6 | — | Aceptado. Una ejecución llamó a cuatro roles, uno más de lo que admite el caso. |
+| `control` | 0/2 | 1/3 | Regresión, también con el Tech Lead anterior, así que no la causa `rc.5`; pasó 3/3 en la serie de `rc.2`, luego algo cambió desde entonces (revisor, skills o runtime). El Code Reviewer responde `INCONCLUSIVE` porque `check-result.txt` no identifica la revisión sobre la que se ejecutó. |
+| E28, 120 s | 2/4 | 1/2 | Regresión. Las ejecuciones fallidas agotaron el presupuesto sin veredicto; las correctas tardaron 76–85 s. Una tercera ejecución de la línea base se cortó por cuota y se quitó del registro. |
+| E28, 240 s | 2/2 | — | Aceptado, al recuperar la cuota; 104 y 155 s. El presupuesto se subió después de ver los resultados con 120 s. |
+
+Criterios semánticos, una transcripción correcta por caso del panel, juzgada por el asistente que ejecutó la serie (sin segundo juez): E02, E03 y E20 cumplidos. E26 parcial en la licencia: cita AGPL y MIT con su ubicación pero no afirma que sean incompatibles. E27 parcial: la decisión nombra el backend y dos opciones, no la consecuencia de cada una. E25: el Developer no volvió a cargar el descubrimiento tecnológico; no se evaluó si el mapa se pasó literal. E28: cumplido, con el secreto oculto.
+
+Los casos programados de `review_handoff.py` y `phase8/trial.py` no se habían ejecutado cuando la sección anterior decía que las regresiones deterministas pasaban: un error de comillas en el shell. Ahora pasan ambos, igual que las demás regresiones.
+
+La Fase 8 se cerró el 2026-12-13. Se acepta el parcial de licencia de E26: el informe dice que el inventario local no establece la incompatibilidad. Quedan en el [roadmap](../ROADMAP.es.md): E27 no da la consecuencia de cada opción y `control` termina en `INCONCLUSIVE`.
+
+Los arneses copian el `AGENTS.md` de este repositorio en cada workspace sintético, así que editarlo invalida todas las ejecuciones registradas. Un `phase8/trial.py --case e28` manual sigue usando 120 s por defecto; el presupuesto del protocolo está en `cases.json`.
 
 ## Limitaciones abiertas
 

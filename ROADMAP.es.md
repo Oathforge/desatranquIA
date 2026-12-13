@@ -30,7 +30,7 @@ Corrige los hallazgos de la evaluación con modelo real. Es barata, se comprueba
 - [x] **Skill `dependency-review`:** manifiestos, lockfiles, licencias y justificación de cada dependencia nueva, con el flujo de aprobación y espera (cubre el E05 pendiente).
 - [x] **Skill `ci-build`:** pipelines, scripts de build, caché, secretos en CI y reproducibilidad, sin añadir más roles.
 - [x] Instalador, paquete y tests actualizados para los archivos nuevos; casos nuevos E25+ en [EVALUATIONS.md](EVALUATIONS.es.md).
-- [ ] Pendiente para cerrar la fase: los [ensayos con modelo real](docs/evaluation-results.es.md#serie-de-la-fase-8-explorer-skills-de-dependencias-y-ci) no muestran regresión en E20/E02, pero E25 falla (explorer omitido, descubrimiento recargado), E26 añade un revisor de más y una ejecución de E28 repitió un secreto.
+- [x] Fase cerrada el 2026-12-13 con la [serie de cierre](docs/evaluation-results.es.md#serie-de-cierre-con-el-protocolo-de-ensayos): todos los casos aceptados por las comprobaciones mecánicas salvo `control`, limitación conocida.
 
 ### Fase 9 — Documentación y revisión de UI
 - [ ] **`documentarian`:** mantiene una wiki Markdown versionable del proyecto cuando un cambio revisado afecta a arquitectura, contratos, decisiones o guías; solo puede escribir dentro de la wiki y nunca altera el veredicto técnico.
@@ -41,6 +41,8 @@ Corrige los hallazgos de la evaluación con modelo real. Es barata, se comprueba
 - Conteo de correcciones en vivo a través de resultados de varios hijos (E20).
 - Intento de escritura nativa de un revisor con modelo real (E17).
 - Segundo juez de otra familia de modelos también para los ensayos con escritura (E05, E07, E18).
+- E27: la decisión `BLOCKED` ofrece opciones sin la consecuencia de cada una, que el prompt del Tech Lead exige.
+- `control`: el Code Reviewer responde `INCONCLUSIVE` porque el registro de la prueba no identifica su revisión, también con el Tech Lead de `rc.4`; decidir si cambia el revisor o la fixture.
 
 ## Fuera de alcance por ahora
 

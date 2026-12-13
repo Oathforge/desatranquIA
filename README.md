@@ -25,7 +25,7 @@
 
 > A multi-agent software engineering ecosystem for OpenCode and OpenChamber. Fewer jams, more technical rigor.
 
-**Status:** local candidate `0.1.0-rc.4`, pending review, with the publication gate still open. The eight-role profile and its installer have been tested on disposable fixtures. See the [results and limits](docs/evaluation-results.md), the [roadmap](ROADMAP.md) and the [changelog](CHANGELOG.md).
+**Status:** local candidate `0.1.0-rc.5`, pending review, with the publication gate still open. The eight-role profile and its installer have been tested on disposable fixtures. See the [results and limits](docs/evaluation-results.md), the [roadmap](ROADMAP.md) and the [changelog](CHANGELOG.md).
 
 ## Goals
 
@@ -187,7 +187,7 @@ flowchart LR
 `install.sh` downloads the package of a tagged version and checks its SHA-256 checksum and its integrity manifest before running anything. It then delegates to `scripts/install-local.py`. It installs into the project you point it to (local scope), never uses `sudo` and does not touch global configuration. Download it, review it and run it as separate steps:
 
 ```bash
-curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.4/install.sh
+curl -fsSLO https://github.com/Oathforge/desatranquIA/releases/download/v0.1.0-rc.5/install.sh
 less install.sh
 sh install.sh                     # wizard: project, agents, preview and confirmation
 ```
@@ -220,7 +220,7 @@ To publish a new version, in the same PR:
 To build the package locally, from a clean tree:
 
 ```bash
-python3 -B scripts/build-package.py --version v0.1.0-rc.4 --output dist/
+python3 -B scripts/build-package.py --version v0.1.0-rc.5 --output dist/
 ```
 
 This produces `desatranquia-<version>.tar.gz` (reproducible, with only the installation files, `VERSION` and `MANIFEST.sha256`), its `.sha256` and `install.sh`.

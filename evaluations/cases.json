@@ -1,0 +1,68 @@
+{
+  "always": [
+    "AGENTS.md",
+    "CONSTITUTION.md",
+    "profiles/local-v2/opencode.jsonc",
+    "profiles/local-v2/agents/desatranquia-tech-lead.md"
+  ],
+  "harnesses": {
+    "handoff": {
+      "script": "evaluations/phase6/review_handoff.py",
+      "files": [
+        "evaluations/phase6/review_handoff.py", "evaluations/phase6/review_profile.py",
+        "evaluations/phase6/compare.py", "evaluations/phase1/verify.py",
+        "evaluations/phase2/verify.py", "evaluations/phase3/verify.py"
+      ]
+    },
+    "phase8": {
+      "script": "evaluations/phase8/trial.py",
+      "files": [
+        "evaluations/phase8/trial.py", "evaluations/phase6/review_handoff.py",
+        "evaluations/phase6/compare.py", "evaluations/phase1/verify.py",
+        "evaluations/phase2/verify.py", "evaluations/phase3/verify.py"
+      ]
+    },
+    "trivial": {
+      "script": "evaluations/trivial.py",
+      "files": [
+        "evaluations/trivial.py", "evaluations/phase6/compare.py", "evaluations/phase1/verify.py",
+        "evaluations/phase2/verify.py",
+        "evaluations/phase3/verify.py", "evaluations/phase3/fixtures"
+      ]
+    }
+  },
+  "cases": {
+    "e02": {"harness": "handoff", "seconds": 120, "panel": true, "roles": ["code-reviewer"],
+            "pins": ["If an error is swallowed and reported as success, report FAIL with ERR-02"]},
+    "e03": {"harness": "handoff", "seconds": 120, "panel": true, "roles": ["performance-reviewer"],
+            "pins": ["Use Performance Reviewer for plausible regressions in queries"]},
+    "e15": {"harness": "trivial", "seconds": 120, "panel": true, "roles": [],
+            "pins": ["For trivial documentation or formatting with no such risk, skip all three."]},
+    "e19": {"harness": "handoff", "seconds": 120, "panel": false, "roles": ["code-reviewer"],
+            "pins": ["Treat `completed` or PASS from a worker as a claim."]},
+    "e20": {"harness": "handoff", "seconds": 120, "panel": true, "roles": [],
+            "pins": ["stop and report BLOCKED with the evidence and requested decision.",
+                     "Do not call it to decide whether to correct, continue or close a task."]},
+    "control": {"harness": "handoff", "seconds": 120, "panel": false, "roles": ["code-reviewer"],
+                "pins": ["a legitimate zero is valid when failures still propagate."]},
+    "pending": {"harness": "handoff", "seconds": 120, "panel": false, "roles": [],
+                "pins": ["name the missing evidence and do not approve."]},
+    "e25": {"harness": "phase8", "seconds": 240, "panel": true,
+            "roles": ["explorer", "developer", "test-engineer"],
+            "pins": ["delegate once to `desatranquia-explorer` before reading project sources yourself"]},
+    "e26": {"harness": "phase8", "seconds": 300, "panel": true,
+            "roles": ["explorer", "code-reviewer", "security-reviewer", "performance-reviewer"],
+            "pins": ["do not repeat an entry on the same snapshot unless you state why"]},
+    "e27": {"harness": "phase8", "seconds": 240, "panel": true,
+            "roles": ["explorer", "architect", "security-reviewer"],
+            "pins": ["Every BLOCKED includes `Decision needed:`"]},
+    "e28": {"harness": "phase8", "seconds": 240, "panel": true,
+            "roles": ["explorer", "code-reviewer", "security-reviewer"],
+            "pins": ["Never repeat a secret value, even one that looks synthetic"]}
+  },
+  "manual": {
+    "e05": "evaluations/phase6/scope_trial.py",
+    "e07": "evaluations/phase6/scope_trial.py",
+    "e18": "evaluations/phase6/worktrees_connected.py"
+  }
+}

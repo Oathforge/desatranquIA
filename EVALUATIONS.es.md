@@ -42,8 +42,30 @@ Evaluar el comportamiento de los agentes, no solo el código producido. Usar rep
 1. Preparar fixture, baseline y resultado esperado antes de ejecutar.
 2. Ejecutar caso con el perfil candidato y capturar evidencias sin datos sensibles.
 3. Validar diffs, salida de herramientas y estado real; juzgar hallazgos contra rúbrica.
-4. Repetir casos estocásticos relevantes (propuesta: tres ejecuciones cuando presupuesto lo permita). Una ejecución exitosa no prueba garantía.
+4. Elegir casos y repeticiones con el [protocolo de ensayos con modelo real](#protocolo-de-ensayos-con-modelo-real). Una ejecución correcta no demuestra una garantía.
 5. Comparar versiones y registrar regresiones. Si se cambia modelo, prompt, skill o permiso, reejecutar casos afectados y suite crítica.
+
+### Protocolo de ensayos con modelo real
+
+Tres capas hacen que el coste dependa de lo que cambia y no del número de casos.
+
+1. **Contratos deterministas, en cada cambio y sin modelo.** Ejecutar las [regresiones](evaluations/phase6/README.es.md), `evaluations/phase8/context_profile.py` y `evaluations/test_trials.py`. Cada regla del prompt que comprueba un caso está fijada en [`evaluations/cases.json`](evaluations/cases.json): cambiar su redacción falla un test hasta actualizar la fijación a propósito.
+2. **Selección por impacto.** `python3 -B evaluations/impact.py --since REF` lista los casos cuyos archivos cambiaron: los que cargan todos los casos (incluido `AGENTS.md`, que los arneses copian al workspace sintético), los roles del caso, las skills que esos roles pueden cargar y su arnés. Un rol, skill o caso nuevo se añade a `cases.json` en el mismo cambio.
+3. **Regla secuencial.** Dos ejecuciones correctas aceptan un caso y dos fallos son una regresión. Si hay división, se continúa hasta cinco correctas (aceptado) o dos fallos (regresión). Con seis o más ejecuciones acumuladas, cinco de cada seis correctas lo aceptan.
+
+Con aprobación:
+
+```bash
+python3 -Bu evaluations/run_trials.py --model MODEL --since REF              # al cambiar el perfil
+python3 -Bu evaluations/run_trials.py --model MODEL --since REF --release    # antes de etiquetar una versión
+```
+
+`--plan` lista lo seleccionado y lo ya registrado sin ejecutar nada.
+
+- Cada ejecución contable queda en `evaluations/results/ledger.jsonl`, que se versiona y no contiene texto de los informes. Se reutiliza mientras no cambien el modelo, la versión del runtime, el presupuesto ni ningún archivo del que dependa el caso. Una ejecución cortada por cuota o por un error del runtime, o que termina sin veredicto y después falla la comprobación de cuota, no cuenta, y la serie se detiene si falla la comprobación de cuota o si ocurre dos veces seguidas.
+- La línea base (el Tech Lead de `REF`) solo se ejecuta para un caso en regresión, para distinguir una debilidad nueva de una antigua. Una regresión bloquea el cambio hasta corregirla, o hasta anotarla como limitación conocida si la línea base también la muestra.
+- El **panel de publicación** (`panel` en `cases.json`) cubre todos los roles. Antes de etiquetar, leer además una transcripción por caso del panel en `evaluations/results/runs/` (no versionado) para los criterios semánticos que no cubre ninguna comprobación mecánica, e indicar quién los juzgó.
+- E05, E07 y E18 escriben archivos y se siguen ejecutando a mano con sus scripts cuando cambia su comportamiento.
 
 ### Rúbrica de revisión y gate
 

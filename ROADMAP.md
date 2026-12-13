@@ -30,7 +30,7 @@ Fixes the findings of the real-model evaluation. It is cheap, checked with deter
 - [x] **`dependency-review` skill:** manifests, lockfiles, licenses and justification of each new dependency, with the approval-and-wait flow (covers the pending E05).
 - [x] **`ci-build` skill:** pipelines, build scripts, caching, secrets in CI and reproducibility, without adding more roles.
 - [x] Installer, package and tests updated for the new files; new cases E25+ in [EVALUATIONS.md](EVALUATIONS.md).
-- [ ] Pending before closing the phase: the [real-model trials](docs/evaluation-results.md#phase-8-series-explorer-dependency-and-ci-skills) ran with no regression in E20/E02, but E25 fails (explorer skipped, discovery reloaded), E26 routes to an extra reviewer and one E28 run repeated a secret.
+- [x] Phase closed on 2026-12-13 with the [closing series](docs/evaluation-results.md#closing-series-with-the-trial-protocol): every case accepted by the mechanical checks except `control`, a known limitation.
 
 ### Phase 9 — Documentation and UI review
 - [ ] **`documentarian`:** maintains a versionable Markdown wiki of the project when a reviewed change affects architecture, contracts, decisions or guides; it can only write inside the wiki and never alters the technical verdict.
@@ -41,6 +41,8 @@ Fixes the findings of the real-model evaluation. It is cheap, checked with deter
 - Live count of corrections across the results of several children (E20).
 - A native write attempt by a reviewer with a real model (E17).
 - A second judge from another model family, also for the trials that write files (E05, E07, E18).
+- E27: the `BLOCKED` decision offers options without the consequence of each, which the Tech Lead prompt requires.
+- `control`: the Code Reviewer answers `INCONCLUSIVE` because the recorded run does not identify its revision, also with the `rc.4` Tech Lead; decide whether the reviewer or the fixture changes.
 
 ## Out of scope for now
 

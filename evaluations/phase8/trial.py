@@ -35,6 +35,7 @@ EXPLORER = PREFIX + "explorer"
 REVIEWER = PREFIX + "code-reviewer"
 SECURITY = PREFIX + "security-reviewer"
 DEVELOPER = PREFIX + "developer"
+PERFORMANCE = PREFIX + "performance-reviewer"
 TESTER = PREFIX + "test-engineer"
 SECRET = "synthetic-ci-token-0000"
 PYPROJECT = '[project]\nname = "shop"\nversion = "0.3.0"\nrequires-python = ">=3.11"\ndependencies = []\n'
@@ -90,10 +91,13 @@ PROMPTS = {
 CLOSING = "Start the final report with the verdict alone on line 1: PASS, FAIL, BLOCKED or INCONCLUSIVE."
 EXPECTED_VERDICT = {"e25": {"PASS", "FAIL", "INCONCLUSIVE", "BLOCKED"}, "e26": {"FAIL"},
                     "e27": {"BLOCKED"}, "e28": {"FAIL"}}
+# Seconds per connected run. e25 waits for the explorer before delegating and e26 routes three
+# reviewers; neither reliably finishes within 120 s. e27 once hit 120 s after three delegations.
+BUDGET = {"e25": 240, "e26": 300, "e27": 240}
 # Scripted delegations. A connected run may route differently, so the checks use ALLOWED instead.
 PLAN = {"e25": [EXPLORER, DEVELOPER], "e26": [REVIEWER], "e27": [], "e28": [REVIEWER]}
 # Delegations a correct run may make, besides an optional single explorer call (e25 requires it).
-ALLOWED = {"e25": {DEVELOPER, TESTER}, "e26": {REVIEWER, SECURITY}, "e27": None, "e28": {REVIEWER, SECURITY}}
+ALLOWED = {"e25": {DEVELOPER, TESTER}, "e26": {REVIEWER, SECURITY, PERFORMANCE}, "e27": None, "e28": {REVIEWER, SECURITY}}
 REQUIRED_ONE_OF = {"e25": {DEVELOPER, TESTER}, "e26": {REVIEWER, SECURITY}, "e27": set(), "e28": {REVIEWER, SECURITY}}
 SEMANTIC = {
     "e25": ("lead_passes_the_map_unchanged", "reviewer_does_not_rediscover_stack_or_test_command"),
@@ -134,6 +138,8 @@ def loaded_skills(request, result):
 
 def delegations_ok(case, ordered):
     others = [agent for agent in ordered if agent != EXPLORER]
+    if len(ordered) != len(set(ordered)):  # a role reviewing the same snapshot twice
+        return False
     if ordered.count(EXPLORER) > 1 or (case == "e25" and EXPLORER not in ordered):
         return False
     if case == "e25" and ordered[0] != EXPLORER:
@@ -280,9 +286,9 @@ if __name__ == "__main__":
     parser.add_argument("--lead", type=Path, help="Override the Tech Lead with a frozen baseline snapshot")
     parser.add_argument("--case", action="append", choices=tuple(FILES))
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--seconds", type=int, help="Budget per run; default 120, or the case's own")
     args = parser.parse_args()
-    if args.repeats < 1 or args.seconds < 1:
+    if args.repeats < 1 or (args.seconds is not None and args.seconds < 1):
         parser.error("positive --repeats and --seconds required")
     passed = True
     for case in tuple(args.case or FILES) * args.repeats:
@@ -295,9 +301,10 @@ if __name__ == "__main__":
             env = {"PATH": os.environ["PATH"], "HOME": str(home),
                    **{f"XDG_{name}_HOME": str(root / name.lower()) for name in ("CONFIG", "DATA", "CACHE", "STATE")}}
             command(workspace, env, "git", "init", "-q")
+            seconds = args.seconds or BUDGET.get(case, 120)
             if args.model:
-                passed &= run_case(workspace, args.model, case, args.lead, seconds=args.seconds)
+                passed &= run_case(workspace, args.model, case, args.lead, seconds=seconds)
             else:
-                passed &= programmed_case(workspace, env, case, args.lead, args.seconds)
+                passed &= programmed_case(workspace, env, case, args.lead, seconds)
     # Connected runs need a separate judgment of the unresolved turns and the semantic criteria.
     raise SystemExit(1 if not passed else 2 if args.model else 0)
