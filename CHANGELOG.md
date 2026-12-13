@@ -6,6 +6,7 @@ English | [Español](CHANGELOG.es.md)
 
 - Fix: the Tech Lead could skip the explorer after reading an unfamiliar project itself. It now delegates to the explorer before reading project sources, when a non-trivial change is requested without stating the stack and test command. It does not call the explorer to decide whether to correct, continue or close a task.
 - E26 accepts the Performance Reviewer for a change justified by speed, with a 300 s default budget.
+- Real-model trials follow a [protocol](EVALUATIONS.md#real-model-trial-protocol): cases selected by the changed files, a sequential repetition rule and a versioned ledger (`evaluations/run_trials.py`). The phase 8 cases now reject a role called twice.
 
 ## 0.1.0-rc.4 — 2026-12-09
 

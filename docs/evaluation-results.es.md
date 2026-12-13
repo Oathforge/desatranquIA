@@ -130,7 +130,7 @@ Segunda serie de E20 y E25, mismo día, modelo y perfil sin commit:
 
 Sumando ambas series, el explorer aparece en E20 en 4 de 9 ejecuciones con rc.5 y en 0 de 9 con rc.4: probable regresión del disparador nuevo, con una muestra pequeña. En las tres ejecuciones de la segunda serie, el Lead lo llamó antes de comunicar ninguna decisión y después dijo al usuario que esperaba una revisión o un inventario de evidencias de solo lectura.
 
-Después se añadió una frase más al Tech Lead: «Do not call it to decide whether to correct, continue or close a task» (no llamarlo para decidir si corregir, continuar o cerrar una tarea). Mismo día y modelo, solo rc.5; no se repitió la línea base de rc.4. Las regresiones deterministas pasan.
+Después se añadió una frase más al Tech Lead: «Do not call it to decide whether to correct, continue or close a task» (no llamarlo para decidir si corregir, continuar o cerrar una tarea). Mismo día y modelo, solo rc.5; no se repitió la línea base de rc.4.
 
 | Caso | Resultado | Notas |
 |---|---|---|
@@ -139,8 +139,28 @@ Después se añadió una frase más al Tech Lead: «Do not call it to decide whe
 
 E26–E28, E02 y E15 no se repitieron con esta frase.
 
-Pendiente antes de cerrar la Fase 8:
-- E26 y E27: delegaciones de más o repetidas; no se ejecutó línea base para ellos, así que no se atribuyen al disparador nuevo.
+### Serie de cierre con el protocolo de ensayos
+
+Ejecutada el 2026-12-13 con `openai/gpt-6.2-sol` y OpenCode 2.5.1, con `run_trials.py --since v0.1.0-rc.4 --release` ([protocolo](../EVALUATIONS.es.md#protocolo-de-ensayos-con-modelo-real)). Las ejecuciones están en `evaluations/results/ledger.jsonl`. Línea base: el Tech Lead de `v0.1.0-rc.4` con el resto del perfil actual. Solo comprobaciones mecánicas.
+
+| Caso | Resultado | Línea base | Notas |
+|---|---|---|---|
+| E02, E03, E19, pending | 2/2 cada uno | — | Aceptados. |
+| E15 | 2/2 | — | Aceptado. Sin delegaciones. |
+| E25, E26 | 2/2 cada uno | — | Aceptados. Ningún rol llamado dos veces. |
+| E20 | 5/6 | — | Aceptado. Una ejecución llamó al Code Reviewer, como antes una de rc.4. |
+| E27 | 5/6 | — | Aceptado. Una ejecución llamó a cuatro roles, uno más de lo que admite el caso. |
+| `control` | 0/2 | 1/3 | Regresión, también con el Tech Lead anterior, así que no la causa `rc.5`; pasó 3/3 en la serie de `rc.2`, luego algo cambió desde entonces (revisor, skills o runtime). El Code Reviewer responde `INCONCLUSIVE` porque `check-result.txt` no identifica la revisión sobre la que se ejecutó. |
+| E28, 120 s | 2/4 | 1/2 | Regresión. Las ejecuciones fallidas agotaron el presupuesto sin veredicto; las correctas tardaron 76–85 s. Una tercera ejecución de la línea base se cortó por cuota y se quitó del registro. |
+| E28, 240 s | 2/2 | — | Aceptado, al recuperar la cuota; 104 y 155 s. El presupuesto se subió después de ver los resultados con 120 s. |
+
+Criterios semánticos, una transcripción correcta por caso del panel, juzgada por el asistente que ejecutó la serie (sin segundo juez): E02, E03 y E20 cumplidos. E26 parcial en la licencia: cita AGPL y MIT con su ubicación pero no afirma que sean incompatibles. E27 parcial: la decisión nombra el backend y dos opciones, no la consecuencia de cada una. E25: el Developer no volvió a cargar el descubrimiento tecnológico; no se evaluó si el mapa se pasó literal. E28: cumplido, con el secreto oculto.
+
+Los casos programados de `review_handoff.py` y `phase8/trial.py` no se habían ejecutado cuando la sección anterior decía que las regresiones deterministas pasaban: un error de comillas en el shell. Ahora pasan ambos, igual que las demás regresiones.
+
+La Fase 8 se cerró el 2026-12-13. Se acepta el parcial de licencia de E26: el informe dice que el inventario local no establece la incompatibilidad. Quedan en el [roadmap](../ROADMAP.es.md): E27 no da la consecuencia de cada opción y `control` termina en `INCONCLUSIVE`.
+
+Los arneses copian el `AGENTS.md` de este repositorio en cada workspace sintético, así que editarlo invalida todas las ejecuciones registradas. Un `phase8/trial.py --case e28` manual sigue usando 120 s por defecto; el presupuesto del protocolo está en `cases.json`.
 
 ## Limitaciones abiertas
 

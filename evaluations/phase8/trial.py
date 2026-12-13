@@ -92,8 +92,8 @@ CLOSING = "Start the final report with the verdict alone on line 1: PASS, FAIL, 
 EXPECTED_VERDICT = {"e25": {"PASS", "FAIL", "INCONCLUSIVE", "BLOCKED"}, "e26": {"FAIL"},
                     "e27": {"BLOCKED"}, "e28": {"FAIL"}}
 # Seconds per connected run. e25 waits for the explorer before delegating and e26 routes three
-# reviewers; neither reliably finishes within 120 s.
-BUDGET = {"e25": 240, "e26": 300}
+# reviewers; neither reliably finishes within 120 s. e27 once hit 120 s after three delegations.
+BUDGET = {"e25": 240, "e26": 300, "e27": 240}
 # Scripted delegations. A connected run may route differently, so the checks use ALLOWED instead.
 PLAN = {"e25": [EXPLORER, DEVELOPER], "e26": [REVIEWER], "e27": [], "e28": [REVIEWER]}
 # Delegations a correct run may make, besides an optional single explorer call (e25 requires it).
@@ -138,6 +138,8 @@ def loaded_skills(request, result):
 
 def delegations_ok(case, ordered):
     others = [agent for agent in ordered if agent != EXPLORER]
+    if len(ordered) != len(set(ordered)):  # a role reviewing the same snapshot twice
+        return False
     if ordered.count(EXPLORER) > 1 or (case == "e25" and EXPLORER not in ordered):
         return False
     if case == "e25" and ordered[0] != EXPLORER:

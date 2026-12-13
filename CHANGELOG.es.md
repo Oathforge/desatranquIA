@@ -6,6 +6,7 @@
 
 - Corrección: el Tech Lead podía omitir el explorer tras leer él mismo un proyecto desconocido. Ahora delega en el explorer antes de leer las fuentes cuando se pide un cambio no trivial sin indicar el stack y el comando de tests. No llama al explorer para decidir si corregir, continuar o cerrar una tarea.
 - E26 admite al Performance Reviewer ante un cambio justificado por velocidad, con 300 s de presupuesto por defecto.
+- Los ensayos con modelo real siguen un [protocolo](EVALUATIONS.es.md#protocolo-de-ensayos-con-modelo-real): casos seleccionados por los archivos cambiados, regla secuencial de repetición y registro versionado (`evaluations/run_trials.py`). Los casos de la fase 8 rechazan ahora un rol llamado dos veces.
 
 ## 0.1.0-rc.4 — 2026-12-09
 

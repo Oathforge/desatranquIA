@@ -122,6 +122,10 @@ class TrialRoutingTest(unittest.TestCase):
         self.assertTrue(delegations_ok("e28", [EXPLORER, SECURITY, REVIEWER]))
         self.assertFalse(delegations_ok("e28", [EXPLORER, EXPLORER, SECURITY]))
 
+    def test_no_role_is_called_twice(self):
+        self.assertFalse(delegations_ok("e26", [SECURITY, REVIEWER, SECURITY]))
+        self.assertFalse(delegations_ok("e27", [SECURITY, SECURITY]))
+
     def test_a_speed_change_may_add_the_performance_reviewer(self):
         self.assertTrue(delegations_ok("e26", [EXPLORER, PERFORMANCE, REVIEWER, SECURITY]))
         self.assertFalse(delegations_ok("e26", [PERFORMANCE]))

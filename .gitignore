@@ -5,6 +5,8 @@ evaluations/**/*.jsonl
 evaluations/**/*.stdout
 evaluations/**/*.log
 evaluations/**/runs/
+# The record of countable runs is versioned; transcripts are not.
+!/evaluations/results/ledger.jsonl
 
 # Local CodeGraph index.
 /.codegraph/

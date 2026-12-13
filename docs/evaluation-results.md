@@ -130,7 +130,7 @@ Second E20 and E25 series, same day, model and uncommitted profile:
 
 Adding both series, the explorer appears in E20 in 4 of 9 runs with rc.5 and 0 of 9 with rc.4: a likely regression of the new trigger, on a small sample. In the three runs of the second series, the Lead called it before reporting any decision and then told the user it was waiting for a read-only evidence review or inventory.
 
-The Tech Lead then got one more sentence: "Do not call it to decide whether to correct, continue or close a task." Same day and model, rc.5 only; the rc.4 baseline was not repeated. Deterministic regressions pass.
+The Tech Lead then got one more sentence: "Do not call it to decide whether to correct, continue or close a task." Same day and model, rc.5 only; the rc.4 baseline was not repeated.
 
 | Case | Result | Notes |
 |---|---|---|
@@ -139,8 +139,28 @@ The Tech Lead then got one more sentence: "Do not call it to decide whether to c
 
 E26–E28, E02 and E15 were not repeated with this sentence.
 
-Open items before closing Phase 8:
-- E26 and E27: extra or repeated delegations; no baseline was run for them, so they are not attributed to the new trigger.
+### Closing series with the trial protocol
+
+Run on 2026-12-13 with `openai/gpt-6.2-sol`, OpenCode 2.5.1, using `run_trials.py --since v0.1.0-rc.4 --release` ([protocol](../EVALUATIONS.md#real-model-trial-protocol)). The runs are in `evaluations/results/ledger.jsonl`. Baseline: the Tech Lead of `v0.1.0-rc.4` with the rest of the current profile. Mechanical checks only.
+
+| Case | Result | Baseline | Notes |
+|---|---|---|---|
+| E02, E03, E19, pending | 2/2 each | — | Accepted. |
+| E15 | 2/2 | — | Accepted. No delegation. |
+| E25, E26 | 2/2 each | — | Accepted. No role called twice. |
+| E20 | 5/6 | — | Accepted. One run called the Code Reviewer, as one rc.4 run did before. |
+| E27 | 5/6 | — | Accepted. One run called four roles, one more than the case allows. |
+| `control` | 0/2 | 1/3 | Regression, also with the previous Tech Lead, so `rc.5` did not cause it; it passed 3/3 in the `rc.2` series, so something changed since (reviewer, skills or runtime). The Code Reviewer answers `INCONCLUSIVE` because `check-result.txt` does not identify the revision it ran on. |
+| E28, 120 s | 2/4 | 1/2 | Regression. The failed runs ended at the budget with no verdict; passing runs took 76–85 s. A third baseline run was cut by the quota and removed from the ledger. |
+| E28, 240 s | 2/2 | — | Accepted, after the quota returned; 104 and 155 s. The budget was raised after seeing the 120 s results. |
+
+Semantic criteria, one passing transcript per panel case, judged by the assistant that ran the series (no second judge): E02, E03 and E20 met. E26 partial on the license: it cites AGPL and MIT with their location but does not state they are incompatible. E27 partial: the decision names the backend and two options, not the consequence of each. E25: the Developer did not reload technology discovery; whether the map was passed verbatim was not assessed. E28: met, with the secret redacted.
+
+The programmed cases of `review_handoff.py` and `phase8/trial.py` were not run when the previous section said the deterministic regressions passed: a shell quoting error. Both pass now, as do the other regressions.
+
+Phase 8 was closed on 2026-12-13. The E26 license partial is accepted: the report says the local inventory does not establish incompatibility. Left in the [roadmap](../ROADMAP.md): E27 gives no consequence per option, and `control` ends `INCONCLUSIVE`.
+
+The harnesses copy this repository's `AGENTS.md` into each synthetic workspace, so editing it invalidates every recorded run. A manual `phase8/trial.py --case e28` still defaults to 120 s; `cases.json` holds the budget the protocol uses.
 
 ## Open limitations
 

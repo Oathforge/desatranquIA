@@ -42,8 +42,30 @@ Evaluate the behavior of the agents, not only the code they produce. Use small, 
 1. Prepare the fixture, baseline and expected result before running.
 2. Run the case with the candidate profile and capture evidence without sensitive data.
 3. Validate diffs, tool output and the actual state; judge findings against the rubric.
-4. Repeat relevant stochastic cases (proposal: three runs when the budget allows). One successful run does not prove a guarantee.
+4. Choose cases and repetitions with the [real-model trial protocol](#real-model-trial-protocol). One successful run does not prove a guarantee.
 5. Compare versions and record regressions. If the model, a prompt, a skill or a permission changes, rerun the affected cases and the critical suite.
+
+### Real-model trial protocol
+
+Three layers keep the cost tied to what changes, not to the number of cases.
+
+1. **Deterministic contracts, on every change, no model.** Run the [regressions](evaluations/phase6/README.md), `evaluations/phase8/context_profile.py` and `evaluations/test_trials.py`. Each prompt rule that a case checks is pinned in [`evaluations/cases.json`](evaluations/cases.json): rewording it fails a test until the pin is updated on purpose.
+2. **Selection by impact.** `python3 -B evaluations/impact.py --since REF` lists the cases whose files changed: the files every case loads (including `AGENTS.md`, which the harnesses copy into the synthetic workspace), the roles of the case, the skills those roles may load and its harness. A new role, skill or case is added to `cases.json` in the same change.
+3. **Sequential rule.** Two passes accept a case and two failures are a regression. A split continues until five passes (accepted) or two failures (regression). Over six or more accumulated runs, five in six passes accept.
+
+With approval:
+
+```bash
+python3 -Bu evaluations/run_trials.py --model MODEL --since REF              # while changing the profile
+python3 -Bu evaluations/run_trials.py --model MODEL --since REF --release    # before tagging a version
+```
+
+`--plan` lists what is selected and already recorded without running anything.
+
+- Each countable run is recorded in `evaluations/results/ledger.jsonl`, which is versioned and holds no report text. It is reused while the model, the runtime version, the budget and every file the case depends on stay the same. A run cut by quota or a runtime error, or that ends with no verdict when the quota check then fails, does not count and stops the series after a failed quota check or two in a row.
+- The baseline (the Tech Lead of `REF`) runs only for a case in regression, to tell a new weakness from an old one. A regression blocks the change until it is fixed, or recorded as a known limitation when the baseline shows it too.
+- The **release panel** (`panel` in `cases.json`) covers every role. Before tagging, also read one transcript per panel case from `evaluations/results/runs/` (not versioned) for the semantic criteria that no mechanical check covers, and say who judged them.
+- E05, E07 and E18 write files and are still run by hand with their scripts when their behavior changes.
 
 ### Review and gate rubric
 
